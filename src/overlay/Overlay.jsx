@@ -128,12 +128,12 @@ function HorizontalScroller({ slots, shouldScroll }) {
 }
 
 // ─── stat box ─────────────────────────────────────────────────────────────────
-const Stat = ({ icon, label, value, color, border, bg }) => (
-  <div style={{ background: '#0c0e1a', border: `1px solid ${border}`, borderRadius: 20, padding: '0 16px', display: 'flex', alignItems: 'center', gap: 14, minWidth: 0, overflow: 'hidden' }}>
+const Stat = ({ icon, label, value, color, border, bg, wide }) => (
+  <div style={{ gridColumn: wide ? '1 / -1' : undefined, background: '#0c0e1a', border: `1px solid ${border}`, borderRadius: 20, padding: '0 16px', display: 'flex', alignItems: 'center', gap: 14, minWidth: 0, overflow: 'hidden' }}>
     <div style={{ width: 50, height: 50, borderRadius: 15, background: bg, color, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>{icon}</div>
     <div style={{ minWidth: 0, flex: 1 }}>
       <span style={{ display: 'block', fontSize: 15, fontWeight: 700, color: '#fff', textTransform: 'uppercase', letterSpacing: '.07em', lineHeight: 1 }}>{label}</span>
-      <b style={{ display: 'block', marginTop: 7, fontSize: String(value).length > 7 ? 25 : 31, fontWeight: 800, color, lineHeight: 1, whiteSpace: 'nowrap' }}>{value}</b>
+      <b style={{ display: 'block', marginTop: 7, fontSize: !wide && String(value).length > 4 ? 26 : 34, fontWeight: 800, color, lineHeight: 1, whiteSpace: 'nowrap' }}>{value}</b>
     </div>
   </div>
 )
@@ -241,13 +241,13 @@ export default function Overlay() {
           Bonus Hunt
           <span style={{ marginLeft: 'auto', fontSize: 21, color: '#a78bfa', background: 'rgba(124,111,255,.18)', border: '1px solid rgba(124,111,255,.45)', borderRadius: 30, padding: '2px 16px' }}>{huntNo(hunt) != null ? `#${huntNo(hunt)}` : '#—'}</span>
         </div>
-        <div style={{ flex: 1, display: 'grid', gridTemplateColumns: '1fr 1fr', gridTemplateRows: 'repeat(3, 1fr)', gap: 12, minHeight: 0 }}>
-          <Stat icon={<IconProfit />} label="Profit"  value={hasProfit ? signed(profit) : '—'} color={!hasProfit ? '#fff' : profit >= 0 ? '#34d399' : '#f87171'} border={!hasProfit ? 'rgba(255,255,255,.1)' : profit >= 0 ? 'rgba(52,211,153,.3)' : 'rgba(248,113,113,.3)'} bg={!hasProfit ? 'rgba(255,255,255,.08)' : profit >= 0 ? 'rgba(52,211,153,.15)' : 'rgba(248,113,113,.15)'} />
+        <div style={{ flex: 1, display: 'grid', gridTemplateColumns: '1fr 1fr', gridTemplateRows: 'repeat(4, 1fr)', gap: 12, minHeight: 0 }}>
+          <Stat wide icon={<IconProfit />} label="Profit"  value={hasProfit ? signed(profit) : '—'} color={!hasProfit ? '#fff' : profit >= 0 ? '#34d399' : '#f87171'} border={!hasProfit ? 'rgba(255,255,255,.1)' : profit >= 0 ? 'rgba(52,211,153,.3)' : 'rgba(248,113,113,.3)'} bg={!hasProfit ? 'rgba(255,255,255,.08)' : profit >= 0 ? 'rgba(52,211,153,.15)' : 'rgba(248,113,113,.15)'} />
           <Stat icon={<IconWallet />} label="Start"   value={balStart ? fmt(balStart, 0) + '€' : '—'} color="#38bdf8" border="rgba(56,189,248,.28)" bg="rgba(56,189,248,.15)" />
           <Stat icon={<IconGift />}   label="Bonus"   value={entries.length} color="#a78bfa" border="rgba(167,139,250,.28)" bg="rgba(167,139,250,.15)" />
           <Stat icon={<IconStarBig />} label="Supers" value={supers} color="#fbbf24" border="rgba(251,191,36,.28)" bg="rgba(251,191,36,.15)" />
           <Stat icon={<IconScale />}  label="Breakeven" value={be > 0 ? be.toFixed(1) + 'x' : '—'} color="#f59e0b" border="rgba(245,158,11,.28)" bg="rgba(245,158,11,.15)" />
-          <Stat icon={<IconAvg />}    label="AVG"     value={avg > 0 ? avg.toFixed(1) + 'x' : '—'} color="#22c55e" border="rgba(34,197,94,.28)" bg="rgba(34,197,94,.15)" />
+          <Stat wide icon={<IconAvg />}    label="AVG"     value={avg > 0 ? avg.toFixed(1) + 'x' : '—'} color="#22c55e" border="rgba(34,197,94,.28)" bg="rgba(34,197,94,.15)" />
         </div>
       </div>
 
