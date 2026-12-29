@@ -129,12 +129,12 @@ function HorizontalScroller({ slots, shouldScroll }) {
 
 // ─── stat box ─────────────────────────────────────────────────────────────────
 const Stat = ({ icon, label, value, color, border, bg, wide }) => (
-  <div style={{ gridColumn: wide ? '1 / -1' : undefined, background: '#0c0e1a', border: `1px solid ${border}`, borderRadius: 20, padding: '0 16px', display: 'flex', alignItems: 'center', gap: 14, minWidth: 0, overflow: 'hidden' }}>
-    <div style={{ width: 50, height: 50, borderRadius: 15, background: bg, color, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>{icon}</div>
-    <div style={{ minWidth: 0, flex: 1 }}>
-      <span style={{ display: 'block', fontSize: 15, fontWeight: 700, color: '#fff', textTransform: 'uppercase', letterSpacing: '.07em', lineHeight: 1 }}>{label}</span>
-      <b style={{ display: 'block', marginTop: 7, fontSize: !wide && String(value).length > 4 ? 26 : 34, fontWeight: 800, color, lineHeight: 1, whiteSpace: 'nowrap' }}>{value}</b>
+  <div style={{ gridColumn: wide ? '1 / -1' : undefined, background: '#0c0e1a', border: `1px solid ${border}`, borderRadius: 20, padding: '0 18px', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 6, minWidth: 0, overflow: 'hidden' }}>
+    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+      <span style={{ fontSize: 15, fontWeight: 700, color: '#cbd5e1', textTransform: 'uppercase', letterSpacing: '.08em', lineHeight: 1 }}>{label}</span>
+      <div style={{ width: 32, height: 32, borderRadius: 10, background: bg, color, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>{icon}</div>
     </div>
+    <b style={{ fontSize: wide ? 40 : 32, fontWeight: 800, color, lineHeight: 1, whiteSpace: 'nowrap' }}>{value}</b>
   </div>
 )
 
@@ -235,13 +235,13 @@ export default function Overlay() {
 
       <div className="panel" style={{ flex: 1, display: 'flex', overflow: 'hidden' }}>
       {/* STATS */}
-      <div style={{ width: 450, flexShrink: 0, boxSizing: 'border-box', padding: '30px 28px', display: 'flex', flexDirection: 'column', gap: 18, borderRight: '1px solid rgba(255,255,255,.08)', background: 'rgba(255,255,255,.015)' }}>
+      <div style={{ width: 450, flexShrink: 0, boxSizing: 'border-box', padding: '26px 28px', display: 'flex', flexDirection: 'column', gap: 14, borderRight: '1px solid rgba(255,255,255,.08)', background: 'rgba(255,255,255,.015)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, fontSize: 26, fontWeight: 800, whiteSpace: 'nowrap', textTransform: 'uppercase' }}>
           <span style={{ color: '#7c6fff', display: 'flex' }}><IconTarget /></span>
           Bonus Hunt
           <span style={{ marginLeft: 'auto', fontSize: 21, color: '#a78bfa', background: 'rgba(124,111,255,.18)', border: '1px solid rgba(124,111,255,.45)', borderRadius: 30, padding: '2px 16px' }}>{huntNo(hunt) != null ? `#${huntNo(hunt)}` : '#—'}</span>
         </div>
-        <div style={{ flex: 1, display: 'grid', gridTemplateColumns: '1fr 1fr', gridTemplateRows: 'repeat(4, 1fr)', gap: 12, minHeight: 0 }}>
+        <div style={{ flex: 1, display: 'grid', gridTemplateColumns: '1fr 1fr', gridTemplateRows: 'repeat(4, 1fr)', gap: 10, minHeight: 0 }}>
           <Stat wide icon={<IconProfit />} label="Profit"  value={hasProfit ? signed(profit) : '—'} color={!hasProfit ? '#fff' : profit >= 0 ? '#34d399' : '#f87171'} border={!hasProfit ? 'rgba(255,255,255,.1)' : profit >= 0 ? 'rgba(52,211,153,.3)' : 'rgba(248,113,113,.3)'} bg={!hasProfit ? 'rgba(255,255,255,.08)' : profit >= 0 ? 'rgba(52,211,153,.15)' : 'rgba(248,113,113,.15)'} />
           <Stat icon={<IconWallet />} label="Start"   value={balStart ? fmt(balStart, 0) + '€' : '—'} color="#38bdf8" border="rgba(56,189,248,.28)" bg="rgba(56,189,248,.15)" />
           <Stat icon={<IconGift />}   label="Bonus"   value={entries.length} color="#a78bfa" border="rgba(167,139,250,.28)" bg="rgba(167,139,250,.15)" />
