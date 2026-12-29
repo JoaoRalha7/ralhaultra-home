@@ -26,7 +26,6 @@ const IconStar = () => (
 const Ic = ({ children, size = 22 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{children}</svg>
 )
-const IconProfit = () => <Ic><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></Ic>
 const IconWallet = () => <Ic><path d="M20 12V8H6a2 2 0 0 1 0-4h12v4"/><path d="M4 6v12a2 2 0 0 0 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></Ic>
 const IconGift = () => <Ic><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></Ic>
 const IconStarBig = () => <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
@@ -34,7 +33,6 @@ const IconScale = () => <Ic><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35
 const IconAvg = () => <Ic><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></Ic>
 
 const FONT = "'Sora', 'Rubik', sans-serif"
-const signed = (n) => (n >= 0 ? '+' : '-') + fmt(Math.abs(n)) + '€'
 
 // ─── skeleton ─────────────────────────────────────────────────────────────────
 function Skeleton() {
@@ -222,8 +220,6 @@ export default function Overlay() {
   const hasBalEnd = !isNaN(balEnd) && hunt?.balance_end != null
   const target    = hasBalEnd ? Math.max(0, balStart - balEnd) : balStart
   const be        = totalBet > 0 ? target / totalBet : 0
-  const profit    = hasBalEnd ? balEnd + totalPay - balStart : totalPay - balStart
-  const hasProfit = balStart > 0 && opened.length > 0
 
   const shouldScroll = slots.length >= 6
 
@@ -241,9 +237,8 @@ export default function Overlay() {
           Bonus Hunt
           <span style={{ marginLeft: 'auto', fontSize: 21, color: '#a78bfa', background: 'rgba(124,111,255,.18)', border: '1px solid rgba(124,111,255,.45)', borderRadius: 30, padding: '2px 16px' }}>{huntNo(hunt) != null ? `#${huntNo(hunt)}` : '#—'}</span>
         </div>
-        <div style={{ flex: 1, display: 'grid', gridTemplateColumns: '1fr 1fr', gridTemplateRows: 'repeat(4, 1fr)', gap: 10, minHeight: 0 }}>
+        <div style={{ flex: 1, display: 'grid', gridTemplateColumns: '1fr 1fr', gridTemplateRows: 'repeat(3, 1fr)', gap: 10, minHeight: 0 }}>
           <Stat wide icon={<IconWallet />} label="Start"   value={balStart ? fmt(balStart, 0) + '€' : '—'} color="#38bdf8" border="rgba(56,189,248,.28)" bg="rgba(56,189,248,.15)" />
-          <Stat wide icon={<IconProfit />} label="Profit"  value={hasProfit ? signed(profit) : '—'} color={!hasProfit ? '#fff' : profit >= 0 ? '#34d399' : '#f87171'} border={!hasProfit ? 'rgba(255,255,255,.1)' : profit >= 0 ? 'rgba(52,211,153,.3)' : 'rgba(248,113,113,.3)'} bg={!hasProfit ? 'rgba(255,255,255,.08)' : profit >= 0 ? 'rgba(52,211,153,.15)' : 'rgba(248,113,113,.15)'} />
           <Stat icon={<IconGift />}   label="Bonus"   value={entries.length} color="#a78bfa" border="rgba(167,139,250,.28)" bg="rgba(167,139,250,.15)" />
           <Stat icon={<IconStarBig />} label="Supers" value={supers} color="#fbbf24" border="rgba(251,191,36,.28)" bg="rgba(251,191,36,.15)" />
           <Stat icon={<IconScale />}  label="Breakeven" value={be > 0 ? be.toFixed(1) + 'x' : '—'} color="#f59e0b" border="rgba(245,158,11,.28)" bg="rgba(245,158,11,.15)" />
