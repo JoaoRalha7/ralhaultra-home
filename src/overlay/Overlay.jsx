@@ -23,6 +23,16 @@ const IconStar = () => (
   </svg>
 )
 
+const Ic = ({ children, size = 22 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{children}</svg>
+)
+const IconProfit = () => <Ic><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></Ic>
+const IconWallet = () => <Ic><path d="M20 12V8H6a2 2 0 0 1 0-4h12v4"/><path d="M4 6v12a2 2 0 0 0 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></Ic>
+const IconGift = () => <Ic><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></Ic>
+const IconStarBig = () => <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+const IconScale = () => <Ic><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 4-1 7-1s5 1 7 1h2"/></Ic>
+const IconAvg = () => <Ic><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></Ic>
+
 const FONT = "'Sora', 'Rubik', sans-serif"
 const signed = (n) => (n >= 0 ? '+' : '-') + fmt(Math.abs(n)) + '€'
 
@@ -37,7 +47,7 @@ function Skeleton() {
 }
 
 // ─── slot card ────────────────────────────────────────────────────────────────
-const CARD_W = 280
+const CARD_W = 265
 
 const SlotCard = memo(function SlotCard({ entry, index }) {
   const slot    = entry.slot
@@ -117,11 +127,14 @@ function HorizontalScroller({ slots, shouldScroll }) {
   )
 }
 
-// ─── stat ─────────────────────────────────────────────────────────────────────
-const Stat = ({ label, value, color }) => (
-  <div style={{ borderTop: '1px solid rgba(255,255,255,.08)', paddingTop: 12, minWidth: 0 }}>
-    <span style={{ display: 'block', fontSize: 17, fontWeight: 700, letterSpacing: '.1em', textTransform: 'uppercase', color: '#94a3b8' }}>{label}</span>
-    <b style={{ display: 'block', fontSize: 40, fontWeight: 800, color: color || '#fff', lineHeight: 1.15 }}>{value}</b>
+// ─── stat box ─────────────────────────────────────────────────────────────────
+const Stat = ({ icon, label, value, color, border, bg }) => (
+  <div style={{ background: '#0c0e1a', border: `1px solid ${border}`, borderRadius: 20, padding: '0 16px', display: 'flex', alignItems: 'center', gap: 14, minWidth: 0, overflow: 'hidden' }}>
+    <div style={{ width: 50, height: 50, borderRadius: 15, background: bg, color, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>{icon}</div>
+    <div style={{ minWidth: 0, flex: 1 }}>
+      <span style={{ display: 'block', fontSize: 15, fontWeight: 700, color: '#fff', textTransform: 'uppercase', letterSpacing: '.07em', lineHeight: 1 }}>{label}</span>
+      <b style={{ display: 'block', marginTop: 7, fontSize: String(value).length > 7 ? 25 : 31, fontWeight: 800, color, lineHeight: 1, whiteSpace: 'nowrap' }}>{value}</b>
+    </div>
   </div>
 )
 
@@ -222,27 +235,19 @@ export default function Overlay() {
 
       <div className="panel" style={{ flex: 1, display: 'flex', overflow: 'hidden' }}>
       {/* STATS */}
-      <div style={{ width: 390, flexShrink: 0, boxSizing: 'border-box', padding: '34px 34px', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 22, borderRight: '1px solid rgba(255,255,255,.08)', background: 'rgba(255,255,255,.015)' }}>
+      <div style={{ width: 450, flexShrink: 0, boxSizing: 'border-box', padding: '30px 28px', display: 'flex', flexDirection: 'column', gap: 18, borderRight: '1px solid rgba(255,255,255,.08)', background: 'rgba(255,255,255,.015)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, fontSize: 26, fontWeight: 800, whiteSpace: 'nowrap', textTransform: 'uppercase' }}>
           <span style={{ color: '#7c6fff', display: 'flex' }}><IconTarget /></span>
           Bonus Hunt
           <span style={{ marginLeft: 'auto', fontSize: 21, color: '#a78bfa', background: 'rgba(124,111,255,.18)', border: '1px solid rgba(124,111,255,.45)', borderRadius: 30, padding: '2px 16px' }}>{huntNo(hunt) != null ? `#${huntNo(hunt)}` : '#—'}</span>
         </div>
-        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 14 }}>
-          <div style={{ flex: '1 1 auto', minWidth: 0 }}>
-            <span style={{ display: 'block', fontSize: 17, fontWeight: 700, letterSpacing: '.1em', textTransform: 'uppercase', color: '#94a3b8' }}>Profit</span>
-            <b style={{ display: 'block', fontSize: 38, fontWeight: 800, lineHeight: 1.1, marginTop: 4, whiteSpace: 'nowrap', color: !hasProfit ? '#fff' : profit >= 0 ? '#34d399' : '#f87171' }}>{hasProfit ? signed(profit) : '—'}</b>
-          </div>
-          <div style={{ flex: '0 0 auto', minWidth: 0 }}>
-            <span style={{ display: 'block', fontSize: 17, fontWeight: 700, letterSpacing: '.1em', textTransform: 'uppercase', color: '#94a3b8' }}>Start</span>
-            <b style={{ display: 'block', fontSize: 38, fontWeight: 800, lineHeight: 1.1, marginTop: 4, whiteSpace: 'nowrap' }}>{balStart ? fmt(balStart, 0) + '€' : '—'}</b>
-          </div>
-        </div>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px 16px', marginTop: 4 }}>
-          <Stat label="Bonus" value={entries.length} color="#a78bfa" />
-          <Stat label="Super" value={supers} color="#fbbf24" />
-          <Stat label="BE"    value={be > 0 ? be.toFixed(1) + 'x' : '—'} />
-          <Stat label="AVG"   value={avg > 0 ? avg.toFixed(1) + 'x' : '—'} color="#34d399" />
+        <div style={{ flex: 1, display: 'grid', gridTemplateColumns: '1fr 1fr', gridTemplateRows: 'repeat(3, 1fr)', gap: 12, minHeight: 0 }}>
+          <Stat icon={<IconProfit />} label="Profit"  value={hasProfit ? signed(profit) : '—'} color={!hasProfit ? '#fff' : profit >= 0 ? '#34d399' : '#f87171'} border={!hasProfit ? 'rgba(255,255,255,.1)' : profit >= 0 ? 'rgba(52,211,153,.3)' : 'rgba(248,113,113,.3)'} bg={!hasProfit ? 'rgba(255,255,255,.08)' : profit >= 0 ? 'rgba(52,211,153,.15)' : 'rgba(248,113,113,.15)'} />
+          <Stat icon={<IconWallet />} label="Start"   value={balStart ? fmt(balStart, 0) + '€' : '—'} color="#38bdf8" border="rgba(56,189,248,.28)" bg="rgba(56,189,248,.15)" />
+          <Stat icon={<IconGift />}   label="Bonus"   value={entries.length} color="#a78bfa" border="rgba(167,139,250,.28)" bg="rgba(167,139,250,.15)" />
+          <Stat icon={<IconStarBig />} label="Supers" value={supers} color="#fbbf24" border="rgba(251,191,36,.28)" bg="rgba(251,191,36,.15)" />
+          <Stat icon={<IconScale />}  label="Breakeven" value={be > 0 ? be.toFixed(1) + 'x' : '—'} color="#f59e0b" border="rgba(245,158,11,.28)" bg="rgba(245,158,11,.15)" />
+          <Stat icon={<IconAvg />}    label="AVG"     value={avg > 0 ? avg.toFixed(1) + 'x' : '—'} color="#22c55e" border="rgba(34,197,94,.28)" bg="rgba(34,197,94,.15)" />
         </div>
       </div>
 
