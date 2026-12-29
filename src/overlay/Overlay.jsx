@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, memo, useCallback } from 'react'
 import { supabaseDash as supabase } from '../lib/supabase.js'
+import { huntNo } from '../lib/huntNo.js'
 
 // ─── utils ───────────────────────────────────────────────────────────────────
 function parseBet(val) {
@@ -11,350 +12,162 @@ function fmt(n, decimals = 2) {
 }
 
 // ─── icons ───────────────────────────────────────────────────────────────────
-const IconGift = () => (
-  <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/>
-    <path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/>
-    <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/>
-  </svg>
-)
-const IconStar = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
-  </svg>
-)
-const IconScale = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/>
-    <path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/>
-    <path d="M7 21h10"/><path d="M12 3v18"/>
-    <path d="M3 7h2c2 0 4-1 7-1s5 1 7 1h2"/>
-  </svg>
-)
 const IconTarget = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
     <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>
   </svg>
 )
+const IconStar = () => (
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+  </svg>
+)
+
+const FONT = "'Montserrat', 'Rubik', sans-serif"
+const signed = (n) => (n >= 0 ? '+' : '-') + fmt(Math.abs(n)) + '€'
 
 // ─── skeleton ─────────────────────────────────────────────────────────────────
 function Skeleton() {
   return (
     <div style={S.root}>
       <style>{GLOBAL_CSS}</style>
-      <div style={S.header}>
-        <div style={{ ...S.pill, background: 'rgba(255,255,255,.06)', width: 157, height: 52, borderRadius: 100 }} className="shimmer" />
-        <div style={{ background: 'rgba(255,255,255,.04)', width: 210, height: 31, borderRadius: 10 }} className="shimmer" />
-      </div>
-      <div style={{ flex: 1, display: 'flex', overflow: 'hidden' }}>
-        <div style={{ flex: 1, display: 'flex', alignItems: 'stretch', gap: 21, padding: '16px 31px' }}>
-          {[...Array(6)].map((_, i) => (
-            <div key={i} style={{ width: CARD_W, borderRadius: 37, background: 'rgba(255,255,255,.05)', flexShrink: 0 }} className="shimmer" />
-          ))}
-        </div>
-        <div style={{ width: 459, borderLeft: '1px solid rgba(255,255,255,.06)', background: '#080a10', padding: 21, display: 'flex', flexDirection: 'column', gap: 16 }}>
-          {[...Array(4)].map((_, i) => (
-            <div key={i} style={{ height: 73, borderRadius: 18, background: 'rgba(255,255,255,.05)' }} className="shimmer" />
-          ))}
-        </div>
-      </div>
+      <div className="panel shimmer" style={{ width: 340, flexShrink: 0 }} />
+      <div className="panel shimmer" style={{ flex: 1 }} />
     </div>
   )
 }
 
 // ─── slot card ────────────────────────────────────────────────────────────────
-const CARD_W = 289
+const CARD_W = 176
 
 const SlotCard = memo(function SlotCard({ entry, index }) {
   const slot    = entry.slot
   const bet     = parseBet(entry.bet)
   const isSuper = entry.is_super
-
-  const borderCol = isSuper ? '#fbbf24' : 'rgba(255,255,255,.15)'
-  const glow      = isSuper
-    ? '0 0 18px rgba(251,191,36,.45), 0 7px 28px rgba(0,0,0,.5)'
-    : '0 7px 28px rgba(0,0,0,.5)'
+  const caller  = entry.called_by || entry.requested_by || ''
 
   return (
-    <div className="slot-card" style={{ flexShrink: 0, width: CARD_W, display: 'flex', flexDirection: 'column', gap: 7 }}>
-      <div style={{ position: 'relative', width: CARD_W, flex: 1, minHeight: 0, borderRadius: 25, overflow: 'hidden', boxShadow: glow }}>
+    <div className="slot-card" style={{ width: CARD_W, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
+      <div style={{
+        position: 'relative', flex: 1, minHeight: 0, borderRadius: 16, overflow: 'hidden',
+        border: `1.5px solid ${isSuper ? '#fbbf24' : 'rgba(255,255,255,.2)'}`,
+        boxShadow: isSuper ? '0 0 18px rgba(251,191,36,.45)' : 'none',
+        background: '#0b1a2e',
+      }}>
         <img
           src={slot?.image_url || ''}
           alt={slot?.name}
-          style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center top', display: 'block', border: `4px solid ${borderCol}`, borderRadius: 25, transition: 'border-color .3s' }}
+          style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center top', display: 'block' }}
           onError={e => { e.target.style.opacity = '.2' }}
           loading="lazy"
         />
-        <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 115, background: 'linear-gradient(to bottom, rgba(0,0,0,.55) 0%, transparent 100%)', borderRadius: '25px 25px 0 0', pointerEvents: 'none' }} />
-        <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: 136, background: 'linear-gradient(to top, rgba(0,0,0,.72) 0%, transparent 100%)', borderRadius: '0 0 25px 25px', pointerEvents: 'none' }} />
+        <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(0,0,0,.85) 0%, transparent 38%, transparent 78%, rgba(0,0,0,.35) 100%)', pointerEvents: 'none' }} />
+        <span style={{ position: 'absolute', top: 8, left: 8, fontSize: 14, fontWeight: 900, fontStyle: 'italic', fontFamily: FONT, color: '#e2e8f0', textShadow: '0 1px 4px rgba(0,0,0,.8)' }}>#{index + 1}</span>
         {bet > 0 && (
-          <div style={{ position: 'absolute', bottom: 12, left: 0, right: 0, display: 'flex', justifyContent: 'center' }}>
-            <span style={{ fontSize: 28, fontWeight: 800, fontFamily: "'Sora', sans-serif", color: '#fff', background: 'rgba(0,0,0,.55)', padding: '6px 24px', borderRadius: 52, WebkitBackdropFilter: 'blur(4px)', backdropFilter: 'blur(4px)', lineHeight: 1.5 }}>
-              {fmt(bet)}€
-            </span>
-          </div>
+          <span style={{ position: 'absolute', top: 8, right: 8, fontSize: 15, fontWeight: 900, fontStyle: 'italic', fontFamily: FONT, background: 'rgba(0,0,0,.72)', padding: '1px 10px', borderRadius: 20 }}>{fmt(bet, bet % 1 ? 1 : 0)}€</span>
         )}
-        <div style={{ position: 'absolute', top: 12, left: 12 }}>
-          <span style={{ fontSize: 27, fontWeight: 800, fontFamily: "'Sora', sans-serif", color: '#fff', background: 'rgba(0,0,0,.6)', padding: '6px 18px', borderRadius: 52, lineHeight: 1.5, WebkitBackdropFilter: 'blur(4px)', backdropFilter: 'blur(4px)' }}>
-            #{index + 1}
-          </span>
-        </div>
         {isSuper && (
-          <div style={{ position: 'absolute', top: 12, right: 12 }}>
-            <span style={{ fontSize: 27, fontWeight: 800, letterSpacing: '.5px', padding: '6px 16px', borderRadius: 10, background: 'rgba(251,191,36,.2)', color: '#fbbf24', border: '1px solid rgba(251,191,36,.55)', textTransform: 'uppercase', lineHeight: 1.5 }}>
-              SUPER
-            </span>
-          </div>
+          <span style={{ position: 'absolute', left: '50%', transform: 'translateX(-50%)', bottom: 52, display: 'flex', alignItems: 'center', gap: 6, fontSize: 15, fontWeight: 900, fontStyle: 'italic', fontFamily: FONT, letterSpacing: '.08em', color: '#fbbf24', background: 'rgba(251,191,36,.2)', border: '1px solid rgba(251,191,36,.8)', padding: '3px 12px', borderRadius: 10 }}>
+            <IconStar />SUPER
+          </span>
         )}
+        <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: '0 8px 7px', fontSize: 14, fontWeight: 800, fontStyle: 'italic', fontFamily: FONT, textAlign: 'center', lineHeight: 1.2, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{slot?.name}</div>
       </div>
-      
-    </div>
-  )
-})
-
-// ─── ticker vertical (Otimizado via CSS) ──────────────────────────────────────
-const TickerVertical = memo(function TickerVertical({ entries }) {
-  const slots        = entries.filter(e => e.slot)
-  const containerRef = useRef(null)
-  const wrapRef      = useRef(null)
-  const [needsScroll, setNeedsScroll] = useState(false)
-
-  useEffect(() => {
-    const wrap = wrapRef.current
-    const container = containerRef.current
-    if (!wrap || !container) return
-    
-    const observer = new ResizeObserver(() => {
-      const wrapHeight = wrap.clientHeight
-      const singleHeight = container.scrollHeight / 2
-      
-      if (singleHeight > wrapHeight && singleHeight > 0) {
-        setNeedsScroll(true)
-        const speed = 40 // Pixels por segundo (ajusta para mais rápido/lento)
-        container.style.setProperty('--v-scroll-dur', `${singleHeight / speed}s`)
-      } else {
-        setNeedsScroll(false)
-      }
-    })
-    
-    observer.observe(container)
-    observer.observe(wrap)
-    return () => observer.disconnect()
-  }, [slots.length])
-
-  const Item = ({ e, i }) => (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 9, padding: '4px 0', flexShrink: 0 }}>
-      <span style={{ fontSize: 24, fontWeight: 800, fontFamily: "'Sora', sans-serif", color: e.is_super ? '#fbbf24' : '#fff', flexShrink: 0, minWidth: 52 }}>#{i + 1}</span>
-      <span style={{ fontSize: 27, fontWeight: 600, fontFamily: "'Rubik', sans-serif", color: e.is_super ? '#fbbf24' : '#fff', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1 }}>{e.slot.name}</span>
-      {e.is_super && (
-        <span style={{ fontSize: 18, fontWeight: 800, color: '#fbbf24', border: '1px solid rgba(251,191,36,.4)', borderRadius: 10, padding: '1px 7px', letterSpacing: '.04em', flexShrink: 0 }}>S</span>
+      {caller && (
+        <div style={{ textAlign: 'center', fontSize: 13, fontWeight: 800, fontStyle: 'italic', fontFamily: FONT, color: '#bcd4ea', textTransform: 'uppercase', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+          {String(caller).startsWith('@') ? caller : '@' + caller}
+        </div>
       )}
     </div>
   )
-
-  const Divider = () => (
-    <div style={{ height: 1, background: 'linear-gradient(to right, transparent, rgba(124,111,255,.4), transparent)', margin: '7px 0', flexShrink: 0 }} />
-  )
-
-  return (
-    <div ref={wrapRef} style={{ flex: 1, overflow: 'hidden', position: 'relative' }}>
-      <div 
-        ref={containerRef} 
-        className={needsScroll ? 'css-scroll-v' : ''}
-        style={{ display: 'flex', flexDirection: 'column' }}
-      >
-        <div style={{ display: 'flex', flexDirection: 'column' }}>
-          <div style={{ display: 'flex', flexDirection: 'column', padding: '5px 0' }}>
-            {slots.map((e, i) => <Item key={`a-${e.id}`} e={e} i={i} />)}
-          </div>
-          {needsScroll && <Divider />}
-        </div>
-        {needsScroll && (
-          <div style={{ display: 'flex', flexDirection: 'column', ariaHidden: 'true' }}>
-            <div style={{ display: 'flex', flexDirection: 'column', padding: '5px 0' }}>
-              {slots.map((e, i) => <Item key={`b-${e.id}`} e={e} i={i} />)}
-            </div>
-            <Divider />
-          </div>
-        )}
-      </div>
-    </div>
-  )
 })
 
-// ─── stat box ─────────────────────────────────────────────────────────────────
-const StatBox = memo(function StatBox({ icon, label, value, color, borderColor, iconBg }) {
-  return (
-    <div style={{ background: '#0c0e1a', border: `1px solid ${borderColor}`, borderRadius: 18, padding: '13px 16px', display: 'flex', alignItems: 'center', gap: 13, transition: 'border-color .3s', overflow: 'hidden', minWidth: 0 }}>
-      <div style={{ width: 42, height: 42, borderRadius: 13, background: iconBg, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, color }}>
-        {icon}
-      </div>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0, flex: 1, overflow: 'hidden' }}>
-        <span style={{ fontSize: 16, fontWeight: 700, color: '#fff', textTransform: 'uppercase', letterSpacing: '.07em', lineHeight: 1 }}>{label}</span>
-        <span style={{ fontSize: String(value).length > 8 ? 21 : 28, fontWeight: 800, fontFamily: "'Sora', sans-serif", color, lineHeight: 1, letterSpacing: '-0.01em', whiteSpace: 'nowrap' }}>{value}</span>
-      </div>
-    </div>
-  )
-})
-
-// ─── card divider ─────────────────────────────────────────────────────────────
-const CardDivider = () => (
-  <div style={{
-    width: 1, alignSelf: 'stretch', margin: '27px 0', flexShrink: 0,
-    background: 'linear-gradient(to bottom, transparent, rgba(124,111,255,.5), transparent)',
-  }} />
-)
-
-// ─── horizontal scroll (Otimizado via CSS) ────────────────────────────────────
+// ─── horizontal scroll (CSS, GPU) ─────────────────────────────────────────────
 function HorizontalScroller({ slots, shouldScroll }) {
   const trackRef = useRef(null)
 
   useEffect(() => {
     const track = trackRef.current
     if (!shouldScroll || !track) return
-    
     const observer = new ResizeObserver(() => {
       const singleW = track.scrollWidth / 2
-      if (singleW > 0) {
-        const speed = 70 // Pixels por segundo para o horizontal (ajusta se quiseres)
-        track.style.setProperty('--h-scroll-dur', `${singleW / speed}s`)
-      }
+      if (singleW > 0) track.style.setProperty('--h-scroll-dur', `${singleW / 70}s`)
     })
-    
     observer.observe(track)
     return () => observer.disconnect()
   }, [shouldScroll, slots.length])
 
   const Cards = ({ prefix }) =>
-    slots.map((entry, i) => (
-      <SlotCard key={`${prefix}-${entry.id}`} entry={entry} index={i} />
-    ))
+    slots.map((entry, i) => <SlotCard key={`${prefix}-${entry.id}`} entry={entry} index={i} />)
 
   if (!shouldScroll) {
     return (
-      <div style={{ display: 'flex', alignItems: 'stretch', gap: 21, padding: '16px 31px', height: '100%' }}>
-        {slots.map((entry, i) => (
-          <SlotCard key={`s-${entry.id}`} entry={entry} index={i} />
-        ))}
+      <div style={{ display: 'flex', alignItems: 'stretch', gap: 16, height: '100%' }}>
+        {slots.map((entry, i) => <SlotCard key={`s-${entry.id}`} entry={entry} index={i} />)}
       </div>
     )
   }
 
   return (
-    <div style={{ overflow: 'hidden', height: '100%', display: 'flex', alignItems: 'stretch', cursor: 'default' }}>
-      <div 
-        ref={trackRef} 
-        className="css-scroll-h"
-        style={{ display: 'flex', alignItems: 'stretch', userSelect: 'none', WebkitUserSelect: 'none' }}
-      >
-        <div style={{ display: 'flex', alignItems: 'stretch' }}>
-          <div style={{ display: 'flex', alignItems: 'stretch', gap: 21, padding: '11px 21px' }}>
-            <Cards prefix="a" />
-          </div>
-          <CardDivider />
-        </div>
-        <div style={{ display: 'flex', alignItems: 'stretch', ariaHidden: 'true' }}>
-          <div style={{ display: 'flex', alignItems: 'stretch', gap: 14, padding: '11px 21px' }}>
-            <Cards prefix="b" />
-          </div>
-          <CardDivider />
-        </div>
+    <div style={{ overflow: 'hidden', height: '100%', display: 'flex', alignItems: 'stretch' }}>
+      <div ref={trackRef} className="css-scroll-h" style={{ display: 'flex', alignItems: 'stretch', userSelect: 'none', WebkitUserSelect: 'none' }}>
+        <div style={{ display: 'flex', alignItems: 'stretch', gap: 16, paddingRight: 16 }}><Cards prefix="a" /></div>
+        <div style={{ display: 'flex', alignItems: 'stretch', gap: 16, paddingRight: 16 }} aria-hidden="true"><Cards prefix="b" /></div>
       </div>
     </div>
   )
 }
 
+// ─── stat ─────────────────────────────────────────────────────────────────────
+const Stat = ({ label, value, color }) => (
+  <div style={{ borderTop: '1px solid rgba(130,200,255,.2)', paddingTop: 8, minWidth: 0 }}>
+    <span style={{ display: 'block', fontSize: 14, fontWeight: 800, fontStyle: 'italic', letterSpacing: '.1em', textTransform: 'uppercase', color: '#7dd3fc' }}>{label}</span>
+    <b style={{ display: 'block', fontSize: 28, fontWeight: 900, fontStyle: 'italic', color: color || '#fff', lineHeight: 1.15 }}>{value}</b>
+  </div>
+)
+
 // ─── styles globais + animações CSS ───────────────────────────────────────────
 const GLOBAL_CSS = `
-  @import url('https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;700;900&family=Sora:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700;800&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@1,800;1,900&family=Rubik:wght@400;600;700;900&display=swap');
   html, body { background: transparent !important; margin: 0; padding: 0; }
   html, body, * {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: geometricPrecision;
   }
-  
-  /* Mantém as tuas animações de slot card e fadeIn originais */
-  .slot-card { -webkit-transition: -webkit-transform .2s ease; transition: transform .2s ease; }
-  .slot-card:hover { -webkit-transform: translateY(-4px); transform: translateY(-4px); }
+  .panel {
+    border-radius: 26px;
+    background: linear-gradient(180deg, rgba(14,36,62,.96), rgba(9,25,46,.96));
+    border: 1px solid rgba(130,200,255,.22);
+    box-shadow: 0 10px 30px rgba(0,0,0,.35);
+  }
+  .slot-card { transition: transform .2s ease; }
 
-  @-webkit-keyframes shimmer { 0% { background-position: -400px 0; } 100% { background-position: 400px 0; } }
   @keyframes shimmer { 0% { background-position: -400px 0; } 100% { background-position: 400px 0; } }
   .shimmer {
-    background: linear-gradient(90deg, rgba(255,255,255,.04) 25%, rgba(255,255,255,.09) 50%, rgba(255,255,255,.04) 75%);
+    background-image: linear-gradient(90deg, rgba(255,255,255,.04) 25%, rgba(255,255,255,.09) 50%, rgba(255,255,255,.04) 75%);
     background-size: 800px 100%; animation: shimmer 1.6s infinite linear;
   }
 
   @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
   .overlay-root { animation: fadeIn .4s ease both; }
 
-  @keyframes pulse-border { 0%, 100% { opacity: 1; } 50% { opacity: .5; } }
-  .live-dot {
-    width: 16px; height: 16px; border-radius: 50%; background: #ef4444;
-    animation: pulse-border 1.4s ease-in-out infinite; box-shadow: 0 0 11px rgba(239,68,68,.7);
-  }
-
-  /* ── Classes injetadas para Scroll Fluído GPU-Accelerated ── */
-  .css-scroll-v {
-    animation: scrollVertical var(--v-scroll-dur, 20s) linear infinite;
-    will-change: transform;
-  }
-  @keyframes scrollVertical {
-    0%   { transform: translateY(0); }
-    100% { transform: translateY(-50%); }
-  }
-
-  .css-scroll-h {
-    animation: scrollHorizontal var(--h-scroll-dur, 30s) linear infinite;
-    will-change: transform;
-  }
-  .css-scroll-h:hover {
-    animation-play-state: paused;
-  }
-  @keyframes scrollHorizontal {
-    0%   { transform: translateX(0); }
-    100% { transform: translateX(-50%); }
-  }
+  .css-scroll-h { animation: scrollHorizontal var(--h-scroll-dur, 30s) linear infinite; will-change: transform; }
+  @keyframes scrollHorizontal { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
 `
 
 const S = {
   root: {
-    width: 1950,
-    height: 567,
-    background: '#0b0d16',
-    borderRadius: 48,
-    border: '1px solid rgba(255,255,255,.1)',
-    display: '-webkit-flex',
+    width: 1920,
+    height: 400,
+    boxSizing: 'border-box',
+    padding: 22,
     display: 'flex',
-    flexDirection: 'column',
-    WebkitFlexDirection: 'column',
+    gap: 20,
     overflow: 'hidden',
-    fontFamily: '"Sora", system-ui, sans-serif',
-    boxShadow: '0 4px 40px rgba(0,0,0,.6)',
-  },
-  header: {
-    background: '#070910',
-    borderBottom: '1px solid rgba(255,255,255,.06)',
-    height: 84,
-    display: '-webkit-flex',
-    display: 'flex',
-    alignItems: 'center',
-    WebkitAlignItems: 'center',
-    padding: '0 31px',
-    gap: 14,
-    flexShrink: 0,
-    WebkitFlexShrink: 0,
-  },
-  pill: {
-    background: 'rgba(124,111,255,.18)',
-    border: '1px solid rgba(124,111,255,.45)',
-    borderRadius: 100,
-    padding: '6px 27px',
-    fontSize: 18,
-    fontWeight: 700,
-    color: '#a78bfa',
-    fontFamily: '"JetBrains Mono", monospace',
-    letterSpacing: '.04em',
+    fontFamily: FONT,
+    fontStyle: 'italic',
+    color: '#fff',
   },
 }
 
@@ -387,18 +200,21 @@ export default function Overlay() {
     return () => supabase.removeChannel(ch)
   }, [loadData])
 
-  const slots        = entries.filter(e => e.slot)
-  const shouldScroll = slots.length >= 5
-  const supers       = entries.filter(e => e.is_super).length
-  const totalBet     = entries.reduce((a, e) => a + parseBet(e.bet), 0)
-  const balStart     = parseFloat(hunt?.balance_start) || 0
-  const balEnd       = parseFloat(hunt?.balance_end)
-  const hasBalEnd    = !isNaN(balEnd) && hunt?.balance_end != null
-  const target       = hasBalEnd ? Math.max(0, balStart - balEnd) : balStart
-  const be           = totalBet > 0 ? target / totalBet : 0
+  const slots     = entries.filter(e => e.slot)
+  const supers    = entries.filter(e => e.is_super).length
+  const opened    = entries.filter(e => e.opened && e.payment != null && parseBet(e.bet) > 0)
+  const totalBet  = entries.reduce((a, e) => a + parseBet(e.bet), 0)
+  const totalPay  = opened.reduce((a, e) => a + parseBet(e.payment), 0)
+  const avg       = opened.length ? opened.reduce((a, e) => a + parseBet(e.payment) / parseBet(e.bet), 0) / opened.length : 0
+  const balStart  = parseFloat(hunt?.balance_start) || 0
+  const balEnd    = parseFloat(hunt?.balance_end)
+  const hasBalEnd = !isNaN(balEnd) && hunt?.balance_end != null
+  const target    = hasBalEnd ? Math.max(0, balStart - balEnd) : balStart
+  const be        = totalBet > 0 ? target / totalBet : 0
+  const profit    = hasBalEnd ? balEnd + totalPay - balStart : totalPay - balStart
+  const hasProfit = balStart > 0 && opened.length > 0
 
-  const match   = (hunt?.title || '').match(/#?(\d+)/)
-  const huntNum = match ? `#${match[1]}` : '#—'
+  const shouldScroll = slots.length >= 8
 
   if (loading) return <Skeleton />
 
@@ -406,45 +222,34 @@ export default function Overlay() {
     <div style={S.root} className="overlay-root">
       <style>{GLOBAL_CSS}</style>
 
-      {/* HEADER */}
-      <div style={S.header}>
-        <div style={S.pill}>{huntNum}</div>
-        <svg width="31" height="31" viewBox="0 0 24 24" fill="none" stroke="#7c6fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>
-        </svg>
-        <span style={{ fontSize: 27, fontWeight: 700, color: '#fff', textTransform: 'uppercase', letterSpacing: '.09em' }}>Bonus Hunt</span>
-        <div style={{ flex: 1 }} />
-        <div style={{ display: '-webkit-flex', display: 'flex', alignItems: 'center', WebkitAlignItems: 'center', gap: 13 }}>
-          <div className="live-dot" />
-          <span style={{ fontSize: 24, fontWeight: 700, color: 'rgba(255,255,255,.3)', letterSpacing: '.08em', textTransform: 'uppercase' }}>live</span>
+      {/* STATS */}
+      <div className="panel" style={{ width: 340, flexShrink: 0, boxSizing: 'border-box', padding: '22px 26px', display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, fontSize: 24, fontWeight: 900, textTransform: 'uppercase' }}>
+          <span style={{ color: '#38d0f5', display: 'flex' }}><IconTarget /></span>
+          Bonus Hunt
+          <span style={{ marginLeft: 'auto', fontSize: 19, color: '#38d0f5', border: '1.5px solid rgba(56,208,245,.6)', borderRadius: 30, padding: '1px 13px' }}>{huntNo(hunt) != null ? `#${huntNo(hunt)}` : '#—'}</span>
+        </div>
+        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 14 }}>
+          <div style={{ flex: '1 1 auto', minWidth: 0 }}>
+            <span style={{ display: 'block', fontSize: 14, fontWeight: 800, letterSpacing: '.1em', textTransform: 'uppercase', color: '#7dd3fc' }}>Profit</span>
+            <b style={{ display: 'block', fontSize: 29, fontWeight: 900, lineHeight: 1.1, marginTop: 3, whiteSpace: 'nowrap', color: !hasProfit ? '#fff' : profit >= 0 ? '#34d399' : '#f87171' }}>{hasProfit ? signed(profit) : '—'}</b>
+          </div>
+          <div style={{ flex: '0 0 auto', minWidth: 0 }}>
+            <span style={{ display: 'block', fontSize: 14, fontWeight: 800, letterSpacing: '.1em', textTransform: 'uppercase', color: '#7dd3fc' }}>Start</span>
+            <b style={{ display: 'block', fontSize: 29, fontWeight: 900, lineHeight: 1.1, marginTop: 3, whiteSpace: 'nowrap' }}>{balStart ? fmt(balStart, 0) + '€' : '—'}</b>
+          </div>
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '9px 14px', marginTop: 6 }}>
+          <Stat label="Bonus" value={entries.length} color="#38d0f5" />
+          <Stat label="Super" value={supers} color="#fbbf24" />
+          <Stat label="BE"    value={be > 0 ? be.toFixed(1) + 'x' : '—'} />
+          <Stat label="AVG"   value={avg > 0 ? avg.toFixed(1) + 'x' : '—'} color="#34d399" />
         </div>
       </div>
 
-      {/* BODY */}
-      <div style={{ flex: 1, WebkitFlex: 1, display: '-webkit-flex', display: 'flex', overflow: 'hidden' }}>
-
-        {/* SLOTS CAROUSEL */}
-        <div style={{ flex: 1, WebkitFlex: 1, overflow: 'hidden' }}>
-          <HorizontalScroller slots={slots} shouldScroll={shouldScroll} />
-        </div>
-
-        {/* RIGHT PANEL */}
-        <div style={{ width: 459, borderLeft: '1px solid rgba(255,255,255,.06)', background: '#070910', display: '-webkit-flex', display: 'flex', flexDirection: 'column', WebkitFlexDirection: 'column', flexShrink: 0, WebkitFlexShrink: 0 }}>
-
-          {/* Stats 2x2 */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 7, padding: '13px 13px 0' }}>
-            <StatBox icon={<IconTarget />} label="TARGET"    value={balStart ? fmt(balStart, 0) + '€' : '—'}    color="#22c55e" borderColor="rgba(34,197,94,.25)"    iconBg="rgba(34,197,94,.15)"   />
-            <StatBox icon={<IconScale />}  label="BREAKEVEN" value={be > 0 ? be.toFixed(1) + 'x' : '—'}        color="#f59e0b" borderColor="rgba(245,158,11,.25)"   iconBg="rgba(245,158,11,.15)"  />
-            <StatBox icon={<IconGift />}   label="BONUS"     value={entries.length}                             color="#a78bfa" borderColor="rgba(167,139,250,.25)" iconBg="rgba(167,139,250,.15)" />
-            <StatBox icon={<IconStar />}   label="SUPERS"    value={supers}                                     color="#fbbf24" borderColor="rgba(251,191,36,.25)"   iconBg="rgba(251,191,36,.15)"  />
-          </div>
-
-          {/* Ticker */}
-          <div style={{ flex: 1, WebkitFlex: 1, borderTop: '1px solid rgba(255,255,255,.06)', padding: '10px 21px', overflow: 'hidden', display: '-webkit-flex', display: 'flex', flexDirection: 'column', WebkitFlexDirection: 'column', marginTop: 7 }}>
-            <TickerVertical entries={entries} />
-          </div>
-
-        </div>
+      {/* SLOTS */}
+      <div className="panel" style={{ flex: 1, minWidth: 0, boxSizing: 'border-box', padding: '20px 24px 16px', overflow: 'hidden' }}>
+        <HorizontalScroller slots={slots} shouldScroll={shouldScroll} />
       </div>
     </div>
   )
