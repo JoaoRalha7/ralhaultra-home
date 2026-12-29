@@ -194,7 +194,7 @@ async function main() {
       if (!allowed) { await chat.say(channel, `@${user} os pedidos são só para ${conf.access === 'sub' ? 'subs' : conf.access === 'vip' ? 'VIPs' : 'mods'}.`); return }
       if (q.length < 2) { await chat.say(channel, `@${user} uso: !slot nome da slot`); return }
       // apostrophes are dropped (Gronk's Gems == gronks gems), other symbols become spaces, accents are removed
-      const norm = (t: string) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/['\u2019`\u00b4]/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim()
+      const norm = (t: string) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/['\u2018\u2019\u02bc\u2032`\u00b4]/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim()
       const nq = norm(q)
       const words = nq.split(' ').filter(Boolean)
       let query = sbd.from('slots').select('id,name,provider,image_url,rtp,max_win')
