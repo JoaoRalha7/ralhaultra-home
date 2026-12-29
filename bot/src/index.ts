@@ -193,14 +193,16 @@ async function main() {
         || (conf.access === 'vip' && ui.isVip)
       if (!allowed) { await chat.say(channel, `@${user} os pedidos são só para ${conf.access === 'sub' ? 'subs' : conf.access === 'vip' ? 'VIPs' : 'mods'}.`); return }
       if (q.length < 2) { await chat.say(channel, `@${user} uso: !slot nome da slot`); return }
-      const norm = (t: string) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim()
+      // apostrophes are dropped (Gronk's Gems == gronks gems), other symbols become spaces, accents are removed
+      const norm = (t: string) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/['\u2019`\u00b4]/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim()
       const nq = norm(q)
       const words = nq.split(' ').filter(Boolean)
       let query = sbd.from('slots').select('id,name,provider,image_url,rtp,max_win')
-      for (const w of words) query = query.ilike('name', `%${w}%`)
-      const { data: found, error: slotErr } = await query.limit(25)
+      // DB side: only the first 3 letters of each word (an apostrophe in the name must not break the match); exact filtering below
+      for (const w of words) query = query.ilike('name', `%${w.slice(0, 3)}%`)
+      const { data: found, error: slotErr } = await query.limit(80)
       if (slotErr) { await chat.say(channel, `@${user} erro a procurar a slot.`); return }
-      const hits = (found ?? []).map((r) => ({ ...r, n: norm(String(r.name)) }))
+      const hits = (found ?? []).map((r) => ({ ...r, n: norm(String(r.name)) })).filter((r) => words.every((w) => r.n.includes(w)))
       let pick = hits.find((r) => r.n === nq)
       if (!pick) {
         const starts = hits.filter((r) => r.n.startsWith(nq))
