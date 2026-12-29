@@ -132,7 +132,7 @@ export default function DashSlotQueue() {
             </div>
           </div>
           <div className={styles.fld}>
-            <span>Overlay (OBS 1125x300)</span>
+            <span>Overlay (OBS 900x240)</span>
             <div className={q.url}>
               <input readOnly value={OVERLAY_URL} onFocus={(e) => e.target.select()} />
               <button type="button" className={styles.ghost} onClick={copyUrl}>{copied ? 'Copiado' : 'Copiar'}</button>

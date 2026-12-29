@@ -1,14 +1,14 @@
 import { useState, useEffect, useRef, memo, useCallback } from 'react'
 import { supabaseDash as supabase } from '../lib/supabase.js'
 
-// Slot request queue overlay (OBS Browser Source 1125x300).
+// Slot request queue overlay (OBS Browser Source 900x240).
 // Viewers type "!slot name" in chat -> the bot adds a row to slot_requests; the dashboard page "Fila de slots" moves it to "playing".
 
 const FONT = "'Sora', 'Rubik', sans-serif"
 const CARD_W = 190
 const GAP = 14
-const BASE_W = 1500 // drawn at 1500x400 and scaled down: OBS source = 1125x300
-const SCALE = 0.75
+const BASE_W = 1500 // drawn at 1500x400 and scaled down: OBS source = 900x240
+const SCALE = 0.6
 
 const fmtN = (n, d = 0) => Number(n).toLocaleString('pt-PT', { minimumFractionDigits: d, maximumFractionDigits: d })
 const rtpLabel = (v) => {
