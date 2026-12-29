@@ -53,7 +53,9 @@ const QueueCard = memo(function QueueCard({ r, index }) {
 
 function Scroller({ items }) {
   const trackRef = useRef(null)
-  const scroll = items.length > 2
+  const scroll = items.length >= 2
+  // few cards: repeat them so each half of the loop is wider than the visible area (seamless marquee)
+  const reps = Math.max(1, Math.ceil(4 / items.length))
   useEffect(() => {
     const t = trackRef.current
     if (!scroll || !t) return
@@ -65,7 +67,7 @@ function Scroller({ items }) {
     return () => ro.disconnect()
   }, [scroll, items.length])
 
-  const cards = (p) => items.map((r, i) => <QueueCard key={`${p}-${r.id}`} r={r} index={i} />)
+  const cards = (p) => Array.from({ length: reps }, (_, k) => items.map((r, i) => <QueueCard key={`${p}-${k}-${r.id}`} r={r} index={i} />))
   if (!scroll) return <div style={{ display: 'flex', gap: GAP, height: '100%' }}>{cards('a')}</div>
   return (
     <div style={{ overflow: 'hidden', height: '100%' }}>
