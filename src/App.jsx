@@ -41,6 +41,7 @@ const OverlayOpening = lazy(() => import('./overlay/Opening'));
 const OverlayOverlay = lazy(() => import('./overlay/Overlay'));
 const OverlaySlotStats = lazy(() => import('./overlay/SlotStats'));
 const PickOverlay = lazy(() => import('./overlay/PickOverlay'));
+const SlotQueue = lazy(() => import('./overlay/SlotQueue'));
 const MinigamePlaying = lazy(() => import('./overlay/Minigameplaying'));
 const OverlaySlotStatsH = lazy(() => import('./overlay/SlotStatsHorizontal'));
 const TorneioOverlay = lazy(() => import('./overlay/Torneiooverlay'));
@@ -91,6 +92,7 @@ export default function App() {
       <Route path="overlay/slotstats" element={<Overlay page><OverlaySlotStats /></Overlay>} />
       <Route path="overlay/slotstatsH" element={<Overlay page><OverlaySlotStatsH /></Overlay>} />
       <Route path="overlay/pick" element={<Overlay page><PickOverlay /></Overlay>} />
+      <Route path="overlay/slotqueue" element={<Overlay page><SlotQueue /></Overlay>} />
       <Route path="overlay/barra" element={<Overlay><OverlayBarra /></Overlay>} />
       <Route path="overlay/chatbox" element={<Overlay><ChatBox /></Overlay>} />
       <Route path="overlay/minigame" element={<Overlay><MinigamePlaying /></Overlay>} />

@@ -11,6 +11,12 @@ const env = (k: string): string => {
 
 const CHANNEL = env('TWITCH_CHANNEL').toLowerCase()
 const sb = createClient(env('SUPABASE_URL'), env('SUPABASE_SERVICE_KEY'), { auth: { persistSession: false } })
+// Dashboard project (slots, bonus hunts, slot queue). Public anon key, same one the site uses; env vars override it.
+const sbd = createClient(
+  process.env.DASH_SUPABASE_URL || 'https://vsqxaxaxdvvwrvjookbm.supabase.co',
+  process.env.DASH_SUPABASE_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZzcXhheGF4ZHZ2d3J2am9va2JtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTMzNjk2NTgsImV4cCI6MjA2ODk0NTY1OH0.Tv-ZvRqFVByq4TtFke31P0yn3gAf6F2h3ucVpzwLeug',
+  { auth: { persistSession: false } },
+)
 
 // ---- config (read from economy_config, cached 60s) ----
 let cfgCache: Record<string, any> = {}
@@ -83,7 +89,7 @@ async function main() {
   }, 15_000)
 
   // ---- commands ----
-  const BUILTIN = new Set(['points', 'pontos', 'watchtime', 'level', 'nivel', 'addpoints', 'addpontos', 'top'])
+  const BUILTIN = new Set(['points', 'pontos', 'watchtime', 'level', 'nivel', 'addpoints', 'addpontos', 'top', 'slot', 'fila'])
   const cooldown = new Map<string, number>()
   // chat activity: a "real" message is not a command and has at least 4 characters.
   // lastMsg decides who earns watch points; pendingChat is what VIP counts (max 1 message per minute per person).
@@ -174,6 +180,61 @@ async function main() {
       const { data } = await sb.from('point_balances').select('username,balance').gt('balance', 0).order('balance', { ascending: false }).limit(5)
       const line = (data ?? []).map((r, i) => `${i + 1}. ${r.username} (${fmt(Number(r.balance))})`).join(' | ')
       await chat.say(channel, `Top pontos: ${line}`)
+    } else if (cmd === 'slot') {
+      // !slot <name>  -> adds the slot to the request queue (config: dashboard, page "Fila de slots")
+      const q = text.trim().split(/\s+/).slice(1).join(' ').replace(/\s+/g, ' ').trim()
+      const ui = msg.userInfo
+      const isStaff = ui.isBroadcaster || ui.isMod
+      const { data: c } = await sbd.from('slot_queue_config').select('*').eq('id', 'main').maybeSingle()
+      const conf = { open: c?.open ?? true, max_per_user: c?.max_per_user ?? 1, access: c?.access ?? 'everyone', max_queue: c?.max_queue ?? 30 }
+      if (!conf.open && !isStaff) { await chat.say(channel, `@${user} os pedidos de slots estão fechados.`); return }
+      const allowed = isStaff || conf.access === 'everyone'
+        || (conf.access === 'sub' && (ui.isSubscriber || ui.isVip))
+        || (conf.access === 'vip' && ui.isVip)
+      if (!allowed) { await chat.say(channel, `@${user} os pedidos são só para ${conf.access === 'sub' ? 'subs' : conf.access === 'vip' ? 'VIPs' : 'mods'}.`); return }
+      if (q.length < 2) { await chat.say(channel, `@${user} uso: !slot nome da slot`); return }
+      const norm = (t: string) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim()
+      const nq = norm(q)
+      const words = nq.split(' ').filter(Boolean)
+      let query = sbd.from('slots').select('id,name,provider,image_url,rtp,max_win')
+      for (const w of words) query = query.ilike('name', `%${w}%`)
+      const { data: found, error: slotErr } = await query.limit(25)
+      if (slotErr) { await chat.say(channel, `@${user} erro a procurar a slot.`); return }
+      const hits = (found ?? []).map((r) => ({ ...r, n: norm(String(r.name)) }))
+      let pick = hits.find((r) => r.n === nq)
+      if (!pick) {
+        const starts = hits.filter((r) => r.n.startsWith(nq))
+        if (starts.length === 1) pick = starts[0]
+        else if (hits.length === 1) pick = hits[0]
+        else if (hits.length > 1) {
+          const names = hits.sort((a, b) => a.n.length - b.n.length).slice(0, 4).map((r) => r.name).join(' | ')
+          await chat.say(channel, `@${user} qual delas? ${names}`.slice(0, 480))
+          return
+        }
+      }
+      if (!pick) { await chat.say(channel, `@${user} não encontrei "${q}". Tenta outro nome.`.slice(0, 480)); return }
+      const { data: waiting } = await sbd.from('slot_requests').select('id,slot_name,requested_by').eq('status', 'queued').order('created_at')
+      const w = waiting ?? []
+      if (w.length >= conf.max_queue) { await chat.say(channel, `@${user} a fila está cheia (${conf.max_queue}).`); return }
+      if (w.some((r) => norm(String(r.slot_name)) === norm(String(pick!.name)))) { await chat.say(channel, `@${user} ${pick.name} já está na fila.`); return }
+      if (!isStaff && w.filter((r) => r.requested_by === name).length >= conf.max_per_user) {
+        await chat.say(channel, `@${user} já tens ${conf.max_per_user === 1 ? 'um pedido' : conf.max_per_user + ' pedidos'} na fila.`)
+        return
+      }
+      const { error: insErr } = await sbd.from('slot_requests').insert({
+        slot_name: pick.name, provider: pick.provider ?? null, image_url: pick.image_url ?? null,
+        rtp: pick.rtp ?? null, max_win: pick.max_win ?? null, requested_by: name,
+      })
+      if (insErr) { console.error('slot request failed', insErr.message); await chat.say(channel, `@${user} erro a adicionar o pedido.`); return }
+      await chat.say(channel, `@${user} ${pick.name} entrou na fila (#${w.length + 1}).`)
+    } else if (cmd === 'fila') {
+      const { data: w } = await sbd.from('slot_requests').select('slot_name,requested_by,status').in('status', ['playing', 'queued']).order('created_at')
+      const rows = w ?? []
+      const playing = rows.find((r) => r.status === 'playing')
+      const next = rows.filter((r) => r.status === 'queued')
+      if (!playing && next.length === 0) { await chat.say(channel, `@${user} a fila de slots está vazia. Pede com !slot nome da slot`); return }
+      const line = next.slice(0, 5).map((r, i) => `${i + 1}. ${r.slot_name} (${r.requested_by})`).join(' | ')
+      await chat.say(channel, `${playing ? `A jogar: ${playing.slot_name} | ` : ''}Fila (${next.length}): ${line || '-'}`.slice(0, 480))
     }
   })
 

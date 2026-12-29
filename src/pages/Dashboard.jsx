@@ -15,6 +15,7 @@ import DashOverlays from './DashOverlays'
 import DashShop     from './DashShop'
 import DashGiveaway from './DashGiveaway'
 import DashGiveaways from './DashGiveaways'
+import DashSlotQueue from './DashSlotQueue'
 import DashMinigame from './Dashminigame'
 import DashPontos from './DashPontos'
 import DashBot from './DashBot'
@@ -65,6 +66,10 @@ const NAV = [
   {
     to: '/dashboard/giveaway', accent: 'amber', label: 'Sorteio chat',
     icon: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 12V22H4V12"/><path d="M22 7H2v5h20V7z"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 010-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 000-5C13 2 12 7 12 7z"/></svg>,
+  },
+  {
+    to: '/dashboard/fila-slots', accent: 'blue', label: 'Fila de slots',
+    icon: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg>,
   },
   {
     to: '/dashboard/giveaways', accent: 'amber', label: 'Giveaways',
@@ -236,6 +241,7 @@ export default function Dashboard() {
           <Route path="overlays" element={<DashOverlays />} />
           <Route path="giveaway" element={<DashGiveaway />} />
           <Route path="giveaways" element={<DashGiveaways />} />
+          <Route path="fila-slots" element={<DashSlotQueue />} />
           <Route path="minigame" element={<DashMinigame />} />
           <Route path="shop"     element={<DashShop />} />
           <Route path="pontos"   element={<DashPontos />} />
