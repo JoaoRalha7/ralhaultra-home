@@ -30,7 +30,6 @@ const IconWallet = () => <Ic><path d="M20 12V8H6a2 2 0 0 1 0-4h12v4"/><path d="M
 const IconGift = () => <Ic><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></Ic>
 const IconStarBig = () => <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
 const IconScale = () => <Ic><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 4-1 7-1s5 1 7 1h2"/></Ic>
-const IconAvg = () => <Ic><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></Ic>
 
 const FONT = "'Sora', 'Rubik', sans-serif"
 
@@ -211,10 +210,7 @@ export default function Overlay() {
 
   const slots     = entries.filter(e => e.slot)
   const supers    = entries.filter(e => e.is_super).length
-  const opened    = entries.filter(e => e.opened && e.payment != null && parseBet(e.bet) > 0)
   const totalBet  = entries.reduce((a, e) => a + parseBet(e.bet), 0)
-  const totalPay  = opened.reduce((a, e) => a + parseBet(e.payment), 0)
-  const avg       = opened.length ? opened.reduce((a, e) => a + parseBet(e.payment) / parseBet(e.bet), 0) / opened.length : 0
   const balStart  = parseFloat(hunt?.balance_start) || 0
   const balEnd    = parseFloat(hunt?.balance_end)
   const hasBalEnd = !isNaN(balEnd) && hunt?.balance_end != null
@@ -241,8 +237,7 @@ export default function Overlay() {
           <Stat wide icon={<IconWallet />} label="Start"   value={balStart ? fmt(balStart, 0) + '€' : '—'} color="#38bdf8" border="rgba(56,189,248,.28)" bg="rgba(56,189,248,.15)" />
           <Stat icon={<IconGift />}   label="Bonus"   value={entries.length} color="#a78bfa" border="rgba(167,139,250,.28)" bg="rgba(167,139,250,.15)" />
           <Stat icon={<IconStarBig />} label="Supers" value={supers} color="#fbbf24" border="rgba(251,191,36,.28)" bg="rgba(251,191,36,.15)" />
-          <Stat icon={<IconScale />}  label="Breakeven" value={be > 0 ? be.toFixed(1) + 'x' : '—'} color="#f59e0b" border="rgba(245,158,11,.28)" bg="rgba(245,158,11,.15)" />
-          <Stat icon={<IconAvg />}    label="AVG"     value={avg > 0 ? avg.toFixed(1) + 'x' : '—'} color="#22c55e" border="rgba(34,197,94,.28)" bg="rgba(34,197,94,.15)" />
+          <Stat wide icon={<IconScale />}  label="Breakeven" value={be > 0 ? be.toFixed(1) + 'x' : '—'} color="#f59e0b" border="rgba(245,158,11,.28)" bg="rgba(245,158,11,.15)" />
         </div>
       </div>
 
