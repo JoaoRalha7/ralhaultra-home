@@ -1,13 +1,14 @@
 import { useState, useEffect, useRef, memo, useCallback } from 'react'
 import { supabaseDash as supabase } from '../lib/supabase.js'
 
-// Slot request queue overlay (OBS Browser Source 1463x300).
+// Slot request queue overlay (OBS Browser Source 1125x300).
 // Viewers type "!slot name" in chat -> the bot adds a row to slot_requests; the dashboard page "Fila de slots" moves it to "playing".
 
 const FONT = "'Sora', 'Rubik', sans-serif"
 const CARD_W = 190
-const GAP = 16
-const SCALE = 0.75 // whole overlay is drawn at 1950x400 and scaled down: OBS source = 1463x300
+const GAP = 14
+const BASE_W = 1500 // drawn at 1500x400 and scaled down: OBS source = 1125x300
+const SCALE = 0.75
 
 const fmtN = (n, d = 0) => Number(n).toLocaleString('pt-PT', { minimumFractionDigits: d, maximumFractionDigits: d })
 const rtpLabel = (v) => {
@@ -52,7 +53,7 @@ const QueueCard = memo(function QueueCard({ r, index }) {
 
 function Scroller({ items }) {
   const trackRef = useRef(null)
-  const scroll = items.length > 6
+  const scroll = items.length > 4
   useEffect(() => {
     const t = trackRef.current
     if (!scroll || !t) return
@@ -117,8 +118,8 @@ export default function SlotQueue() {
   const queue = rows.filter((r) => r.status === 'queued')
 
   return (
-    <div style={{ width: 1950 * SCALE, height: 400 * SCALE, overflow: 'hidden', animation: 'sqIn .4s ease both' }}>
-    <div style={{ transform: `scale(${SCALE})`, transformOrigin: 'top left', width: 1950, height: 400, boxSizing: 'border-box', display: 'flex', fontFamily: FONT, color: '#fff', borderRadius: 36, border: '1px solid rgba(255,255,255,.1)', background: 'linear-gradient(180deg,#0b0d16,#070910)', boxShadow: '0 4px 40px rgba(0,0,0,.6)', overflow: 'hidden' }}>
+    <div style={{ width: BASE_W * SCALE, height: 400 * SCALE, overflow: 'hidden', animation: 'sqIn .4s ease both' }}>
+    <div style={{ transform: `scale(${SCALE})`, transformOrigin: 'top left', width: BASE_W, height: 400, boxSizing: 'border-box', display: 'flex', fontFamily: FONT, color: '#fff', borderRadius: 36, border: '1px solid rgba(255,255,255,.1)', background: 'linear-gradient(180deg,#0b0d16,#070910)', boxShadow: '0 4px 40px rgba(0,0,0,.6)', overflow: 'hidden' }}>
       <style>{CSS}</style>
 
       {/* NOW PLAYING */}
