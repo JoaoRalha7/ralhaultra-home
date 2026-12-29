@@ -11,7 +11,7 @@ const ACCESS = [['everyone', 'Todos'], ['sub', 'Subs'], ['vip', 'VIPs'], ['mod',
 
 export default function DashSlotQueue() {
   const [rows, setRows] = useState([])
-  const [conf, setConf] = useState({ open: true, max_per_user: 1, access: 'everyone', max_queue: 30 })
+  const [conf, setConf] = useState({ open: true, max_per_user: 2, access: 'everyone', max_queue: 30 })
   const [err, setErr] = useState('')
   const [term, setTerm] = useState('')
   const [hits, setHits] = useState([])
@@ -114,7 +114,7 @@ export default function DashSlotQueue() {
           </button>
           <p className={styles.hint}>{conf.open ? 'Pedidos abertos.' : 'Pedidos fechados: só mods e tu conseguem adicionar.'}</p>
           <div className={styles.fld}>
-            <span>Pedidos por pessoa</span>
+            <span>Pedidos por pessoa em simultâneo</span>
             <div className={styles.chips}>
               {[1, 2, 3, 5].map((n) => <button key={n} type="button" className={conf.max_per_user === n ? styles.on : ''} onClick={() => saveConf({ max_per_user: n })}>{n}</button>)}
             </div>
@@ -138,6 +138,7 @@ export default function DashSlotQueue() {
               <button type="button" className={styles.ghost} onClick={copyUrl}>{copied ? 'Copiado' : 'Copiar'}</button>
             </div>
           </div>
+          <p className={styles.hint}>Quando escreves o bónus no Bonus Hunt, o pedido desse slot passa a feito e o próximo começa a jogar.</p>
           <p className={styles.hint}>Mods e o streamer ignoram o limite por pessoa e podem pedir com os pedidos fechados.</p>
         </div>
 

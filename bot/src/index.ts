@@ -186,7 +186,7 @@ async function main() {
       const ui = msg.userInfo
       const isStaff = ui.isBroadcaster || ui.isMod
       const { data: c } = await sbd.from('slot_queue_config').select('*').eq('id', 'main').maybeSingle()
-      const conf = { open: c?.open ?? true, max_per_user: c?.max_per_user ?? 1, access: c?.access ?? 'everyone', max_queue: c?.max_queue ?? 30 }
+      const conf = { open: c?.open ?? true, max_per_user: c?.max_per_user ?? 2, access: c?.access ?? 'everyone', max_queue: c?.max_queue ?? 30 }
       if (!conf.open && !isStaff) { await chat.say(channel, `@${user} os pedidos de slots estão fechados.`); return }
       const allowed = isStaff || conf.access === 'everyone'
         || (conf.access === 'sub' && (ui.isSubscriber || ui.isVip))
@@ -213,11 +213,12 @@ async function main() {
         }
       }
       if (!pick) { await chat.say(channel, `@${user} não encontrei "${q}". Tenta outro nome.`.slice(0, 480)); return }
-      const { data: waiting } = await sbd.from('slot_requests').select('id,slot_name,requested_by').eq('status', 'queued').order('created_at')
-      const w = waiting ?? []
+      const { data: waiting } = await sbd.from('slot_requests').select('id,slot_name,requested_by,status').in('status', ['queued', 'playing']).order('created_at')
+      const all = waiting ?? []
+      const w = all.filter((r) => r.status === 'queued')
       if (w.length >= conf.max_queue) { await chat.say(channel, `@${user} a fila está cheia (${conf.max_queue}).`); return }
-      if (w.some((r) => norm(String(r.slot_name)) === norm(String(pick!.name)))) { await chat.say(channel, `@${user} ${pick.name} já está na fila.`); return }
-      if (!isStaff && w.filter((r) => r.requested_by === name).length >= conf.max_per_user) {
+      if (all.some((r) => norm(String(r.slot_name)) === norm(String(pick!.name)))) { await chat.say(channel, `@${user} ${pick.name} já está na fila.`); return }
+      if (!isStaff && all.filter((r) => r.requested_by === name).length >= conf.max_per_user) {
         await chat.say(channel, `@${user} já tens ${conf.max_per_user === 1 ? 'um pedido' : conf.max_per_user + ' pedidos'} na fila.`)
         return
       }

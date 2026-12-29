@@ -19,7 +19,7 @@ create index if not exists slot_requests_status_idx on public.slot_requests (sta
 create table if not exists public.slot_queue_config (
   id            text primary key default 'main',
   open          boolean not null default true,       -- accepting new requests
-  max_per_user  integer not null default 1,          -- requests a person may have waiting at once (mods ignore it)
+  max_per_user  integer not null default 2,          -- requests a person may have in the queue at once, counting the one playing (mods ignore it)
   access        text not null default 'everyone' check (access in ('everyone','sub','vip','mod')),
   max_queue     integer not null default 30
 );
@@ -43,3 +43,33 @@ begin
     end if;
   end loop;
 end $$;
+
+-- When a bonus is written in the bonus hunt, the matching request is finished and the next one starts playing.
+-- (fires on insert and when the slot of an entry is changed)
+create or replace function public.slot_queue_on_bonus() returns trigger language plpgsql as $$
+declare
+  v_name text;
+  r record;
+begin
+  select name into v_name from public.slots where id = new.slot_id;
+  if v_name is null then return new; end if;
+
+  select id, status into r
+  from public.slot_requests
+  where status in ('playing', 'queued') and lower(slot_name) = lower(v_name)
+  order by (status = 'playing') desc, created_at
+  limit 1;
+  if not found then return new; end if;
+
+  update public.slot_requests set status = 'done', finished_at = now() where id = r.id;
+  if r.status = 'playing' then
+    update public.slot_requests set status = 'playing', started_at = now()
+    where id = (select id from public.slot_requests where status = 'queued' order by created_at limit 1);
+  end if;
+  return new;
+end $$;
+
+drop trigger if exists slot_queue_on_bonus on public.bonus_entries;
+create trigger slot_queue_on_bonus
+  after insert or update of slot_id on public.bonus_entries
+  for each row execute function public.slot_queue_on_bonus();
