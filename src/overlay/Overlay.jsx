@@ -157,8 +157,8 @@ const GLOBAL_CSS = `
 
 const S = {
   root: {
-    width: 1920,
-    height: 400,
+    width: 1950,
+    height: 567,
     boxSizing: 'border-box',
     padding: 0,
     display: 'flex',
