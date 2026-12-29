@@ -23,7 +23,7 @@ const IconStar = () => (
   </svg>
 )
 
-const FONT = "'Montserrat', 'Rubik', sans-serif"
+const FONT = "'Sora', 'Rubik', sans-serif"
 const signed = (n) => (n >= 0 ? '+' : '-') + fmt(Math.abs(n)) + '€'
 
 // ─── skeleton ─────────────────────────────────────────────────────────────────
@@ -31,7 +31,6 @@ function Skeleton() {
   return (
     <div style={S.root}>
       <style>{GLOBAL_CSS}</style>
-      <div className="panel shimmer" style={{ width: 340, flexShrink: 0 }} />
       <div className="panel shimmer" style={{ flex: 1 }} />
     </div>
   )
@@ -52,7 +51,7 @@ const SlotCard = memo(function SlotCard({ entry, index }) {
         position: 'relative', flex: 1, minHeight: 0, borderRadius: 16, overflow: 'hidden',
         border: `1.5px solid ${isSuper ? '#fbbf24' : 'rgba(255,255,255,.2)'}`,
         boxShadow: isSuper ? '0 0 18px rgba(251,191,36,.45)' : 'none',
-        background: '#0b1a2e',
+        background: '#0c0e1a',
       }}>
         <img
           src={slot?.image_url || ''}
@@ -62,19 +61,19 @@ const SlotCard = memo(function SlotCard({ entry, index }) {
           loading="lazy"
         />
         <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(0,0,0,.85) 0%, transparent 38%, transparent 78%, rgba(0,0,0,.35) 100%)', pointerEvents: 'none' }} />
-        <span style={{ position: 'absolute', top: 8, left: 8, fontSize: 14, fontWeight: 900, fontStyle: 'italic', fontFamily: FONT, color: '#e2e8f0', textShadow: '0 1px 4px rgba(0,0,0,.8)' }}>#{index + 1}</span>
+        <span style={{ position: 'absolute', top: 8, left: 8, fontSize: 14, fontWeight: 900, fontFamily: FONT, color: '#e2e8f0', textShadow: '0 1px 4px rgba(0,0,0,.8)' }}>#{index + 1}</span>
         {bet > 0 && (
-          <span style={{ position: 'absolute', top: 8, right: 8, fontSize: 15, fontWeight: 900, fontStyle: 'italic', fontFamily: FONT, background: 'rgba(0,0,0,.72)', padding: '1px 10px', borderRadius: 20 }}>{fmt(bet, bet % 1 ? 1 : 0)}€</span>
+          <span style={{ position: 'absolute', top: 8, right: 8, fontSize: 15, fontWeight: 900, fontFamily: FONT, background: 'rgba(0,0,0,.72)', padding: '1px 10px', borderRadius: 20 }}>{fmt(bet, bet % 1 ? 1 : 0)}€</span>
         )}
         {isSuper && (
-          <span style={{ position: 'absolute', left: '50%', transform: 'translateX(-50%)', bottom: 52, display: 'flex', alignItems: 'center', gap: 6, fontSize: 15, fontWeight: 900, fontStyle: 'italic', fontFamily: FONT, letterSpacing: '.08em', color: '#fbbf24', background: 'rgba(251,191,36,.2)', border: '1px solid rgba(251,191,36,.8)', padding: '3px 12px', borderRadius: 10 }}>
+          <span style={{ position: 'absolute', left: '50%', transform: 'translateX(-50%)', bottom: 52, display: 'flex', alignItems: 'center', gap: 6, fontSize: 15, fontWeight: 900, fontFamily: FONT, letterSpacing: '.08em', color: '#fbbf24', background: 'rgba(251,191,36,.2)', border: '1px solid rgba(251,191,36,.8)', padding: '3px 12px', borderRadius: 10 }}>
             <IconStar />SUPER
           </span>
         )}
-        <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: '0 8px 7px', fontSize: 14, fontWeight: 800, fontStyle: 'italic', fontFamily: FONT, textAlign: 'center', lineHeight: 1.2, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{slot?.name}</div>
+        <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: '0 8px 7px', fontSize: 14, fontWeight: 800, fontFamily: FONT, textAlign: 'center', lineHeight: 1.2, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{slot?.name}</div>
       </div>
       {caller && (
-        <div style={{ textAlign: 'center', fontSize: 13, fontWeight: 800, fontStyle: 'italic', fontFamily: FONT, color: '#bcd4ea', textTransform: 'uppercase', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+        <div style={{ textAlign: 'center', fontSize: 13, fontWeight: 800, fontFamily: FONT, color: '#94a3b8', textTransform: 'uppercase', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
           {String(caller).startsWith('@') ? caller : '@' + caller}
         </div>
       )}
@@ -120,15 +119,15 @@ function HorizontalScroller({ slots, shouldScroll }) {
 
 // ─── stat ─────────────────────────────────────────────────────────────────────
 const Stat = ({ label, value, color }) => (
-  <div style={{ borderTop: '1px solid rgba(130,200,255,.2)', paddingTop: 8, minWidth: 0 }}>
-    <span style={{ display: 'block', fontSize: 14, fontWeight: 800, fontStyle: 'italic', letterSpacing: '.1em', textTransform: 'uppercase', color: '#7dd3fc' }}>{label}</span>
-    <b style={{ display: 'block', fontSize: 28, fontWeight: 900, fontStyle: 'italic', color: color || '#fff', lineHeight: 1.15 }}>{value}</b>
+  <div style={{ borderTop: '1px solid rgba(255,255,255,.08)', paddingTop: 8, minWidth: 0 }}>
+    <span style={{ display: 'block', fontSize: 14, fontWeight: 800, letterSpacing: '.1em', textTransform: 'uppercase', color: '#94a3b8' }}>{label}</span>
+    <b style={{ display: 'block', fontSize: 28, fontWeight: 900, color: color || '#fff', lineHeight: 1.15 }}>{value}</b>
   </div>
 )
 
 // ─── styles globais + animações CSS ───────────────────────────────────────────
 const GLOBAL_CSS = `
-  @import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@1,800;1,900&family=Rubik:wght@400;600;700;900&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;700;900&family=Sora:wght@400;500;600;700;800&display=swap');
   html, body { background: transparent !important; margin: 0; padding: 0; }
   html, body, * {
     -webkit-font-smoothing: antialiased;
@@ -136,10 +135,10 @@ const GLOBAL_CSS = `
     text-rendering: geometricPrecision;
   }
   .panel {
-    border-radius: 26px;
-    background: linear-gradient(180deg, rgba(14,36,62,.96), rgba(9,25,46,.96));
-    border: 1px solid rgba(130,200,255,.22);
-    box-shadow: 0 10px 30px rgba(0,0,0,.35);
+    border-radius: 36px;
+    background: linear-gradient(180deg, #0b0d16, #070910);
+    border: 1px solid rgba(255,255,255,.1);
+    box-shadow: 0 4px 40px rgba(0,0,0,.6);
   }
   .slot-card { transition: transform .2s ease; }
 
@@ -161,12 +160,11 @@ const S = {
     width: 1920,
     height: 400,
     boxSizing: 'border-box',
-    padding: 22,
+    padding: 0,
     display: 'flex',
-    gap: 20,
     overflow: 'hidden',
     fontFamily: FONT,
-    fontStyle: 'italic',
+   
     color: '#fff',
   },
 }
@@ -222,25 +220,26 @@ export default function Overlay() {
     <div style={S.root} className="overlay-root">
       <style>{GLOBAL_CSS}</style>
 
+      <div className="panel" style={{ flex: 1, display: 'flex', overflow: 'hidden' }}>
       {/* STATS */}
-      <div className="panel" style={{ width: 340, flexShrink: 0, boxSizing: 'border-box', padding: '22px 26px', display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <div style={{ width: 340, flexShrink: 0, boxSizing: 'border-box', padding: '28px 28px', display: 'flex', flexDirection: 'column', gap: 12, borderRight: '1px solid rgba(255,255,255,.08)', background: 'rgba(255,255,255,.015)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, fontSize: 24, fontWeight: 900, textTransform: 'uppercase' }}>
-          <span style={{ color: '#38d0f5', display: 'flex' }}><IconTarget /></span>
+          <span style={{ color: '#7c6fff', display: 'flex' }}><IconTarget /></span>
           Bonus Hunt
-          <span style={{ marginLeft: 'auto', fontSize: 19, color: '#38d0f5', border: '1.5px solid rgba(56,208,245,.6)', borderRadius: 30, padding: '1px 13px' }}>{huntNo(hunt) != null ? `#${huntNo(hunt)}` : '#—'}</span>
+          <span style={{ marginLeft: 'auto', fontSize: 19, color: '#a78bfa', background: 'rgba(124,111,255,.18)', border: '1px solid rgba(124,111,255,.45)', borderRadius: 30, padding: '1px 13px' }}>{huntNo(hunt) != null ? `#${huntNo(hunt)}` : '#—'}</span>
         </div>
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 14 }}>
           <div style={{ flex: '1 1 auto', minWidth: 0 }}>
-            <span style={{ display: 'block', fontSize: 14, fontWeight: 800, letterSpacing: '.1em', textTransform: 'uppercase', color: '#7dd3fc' }}>Profit</span>
+            <span style={{ display: 'block', fontSize: 14, fontWeight: 800, letterSpacing: '.1em', textTransform: 'uppercase', color: '#94a3b8' }}>Profit</span>
             <b style={{ display: 'block', fontSize: 29, fontWeight: 900, lineHeight: 1.1, marginTop: 3, whiteSpace: 'nowrap', color: !hasProfit ? '#fff' : profit >= 0 ? '#34d399' : '#f87171' }}>{hasProfit ? signed(profit) : '—'}</b>
           </div>
           <div style={{ flex: '0 0 auto', minWidth: 0 }}>
-            <span style={{ display: 'block', fontSize: 14, fontWeight: 800, letterSpacing: '.1em', textTransform: 'uppercase', color: '#7dd3fc' }}>Start</span>
+            <span style={{ display: 'block', fontSize: 14, fontWeight: 800, letterSpacing: '.1em', textTransform: 'uppercase', color: '#94a3b8' }}>Start</span>
             <b style={{ display: 'block', fontSize: 29, fontWeight: 900, lineHeight: 1.1, marginTop: 3, whiteSpace: 'nowrap' }}>{balStart ? fmt(balStart, 0) + '€' : '—'}</b>
           </div>
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '9px 14px', marginTop: 6 }}>
-          <Stat label="Bonus" value={entries.length} color="#38d0f5" />
+          <Stat label="Bonus" value={entries.length} color="#a78bfa" />
           <Stat label="Super" value={supers} color="#fbbf24" />
           <Stat label="BE"    value={be > 0 ? be.toFixed(1) + 'x' : '—'} />
           <Stat label="AVG"   value={avg > 0 ? avg.toFixed(1) + 'x' : '—'} color="#34d399" />
@@ -248,8 +247,9 @@ export default function Overlay() {
       </div>
 
       {/* SLOTS */}
-      <div className="panel" style={{ flex: 1, minWidth: 0, boxSizing: 'border-box', padding: '20px 24px 16px', overflow: 'hidden' }}>
+      <div style={{ flex: 1, minWidth: 0, boxSizing: 'border-box', padding: '28px 24px 24px', overflow: 'hidden' }}>
         <HorizontalScroller slots={slots} shouldScroll={shouldScroll} />
+      </div>
       </div>
     </div>
   )
