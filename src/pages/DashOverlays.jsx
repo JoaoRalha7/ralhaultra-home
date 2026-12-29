@@ -106,7 +106,7 @@ const OVERLAYS = [
   {
     key:     'slotqueue',
     label:   'Fila de slots',
-    sub:     'Pedidos !slot dos viewers (900x240)',
+    sub:     'Pedidos !slot dos viewers (810x300)',
     url:     `${BASE_URL}/overlay/slotqueue`,
     accent:  'purple',
     icon: (

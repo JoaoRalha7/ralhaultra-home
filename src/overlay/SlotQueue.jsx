@@ -1,14 +1,14 @@
 import { useState, useEffect, useRef, memo, useCallback } from 'react'
 import { supabaseDash as supabase } from '../lib/supabase.js'
 
-// Slot request queue overlay (OBS Browser Source 900x240).
+// Slot request queue overlay (OBS Browser Source 810x300).
 // Viewers type "!slot name" in chat -> the bot adds a row to slot_requests; the dashboard page "Fila de slots" moves it to "playing".
 
 const FONT = "'Sora', 'Rubik', sans-serif"
 const CARD_W = 190
 const GAP = 14
-const BASE_W = 1500 // drawn at 1500x400 and scaled down: OBS source = 900x240
-const SCALE = 0.6
+const BASE_W = 1080 // drawn at 1080x400 and scaled down: OBS source = 810x300
+const SCALE = 0.75
 
 const fmtN = (n, d = 0) => Number(n).toLocaleString('pt-PT', { minimumFractionDigits: d, maximumFractionDigits: d })
 const rtpLabel = (v) => {
@@ -53,7 +53,7 @@ const QueueCard = memo(function QueueCard({ r, index }) {
 
 function Scroller({ items }) {
   const trackRef = useRef(null)
-  const scroll = items.length > 4
+  const scroll = items.length > 2
   useEffect(() => {
     const t = trackRef.current
     if (!scroll || !t) return
@@ -123,8 +123,8 @@ export default function SlotQueue() {
       <style>{CSS}</style>
 
       {/* NOW PLAYING */}
-      <div style={{ width: 640, flexShrink: 0, boxSizing: 'border-box', padding: 26, display: 'flex', gap: 26, alignItems: 'center', borderRight: '1px solid rgba(255,255,255,.08)', background: 'rgba(255,255,255,.015)' }}>
-        <div style={{ width: 215, height: '100%', flexShrink: 0, borderRadius: 22, overflow: 'hidden', border: `2px solid ${playing ? '#7c6fff' : 'rgba(255,255,255,.14)'}`, boxShadow: playing ? '0 0 28px rgba(124,111,255,.45)' : 'none', position: 'relative' }}>
+      <div style={{ width: 560, flexShrink: 0, boxSizing: 'border-box', padding: 24, display: 'flex', gap: 22, alignItems: 'center', borderRight: '1px solid rgba(255,255,255,.08)', background: 'rgba(255,255,255,.015)' }}>
+        <div style={{ width: 190, height: '100%', flexShrink: 0, borderRadius: 22, overflow: 'hidden', border: `2px solid ${playing ? '#7c6fff' : 'rgba(255,255,255,.14)'}`, boxShadow: playing ? '0 0 28px rgba(124,111,255,.45)' : 'none', position: 'relative' }}>
           {playing
             ? <Cover src={playing.image_url} name={playing.slot_name} style={{ position: 'absolute', inset: 0 }} />
             : <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', color: 'rgba(255,255,255,.18)' }}><IconStarPlay /></div>}
@@ -135,10 +135,10 @@ export default function SlotQueue() {
               <div style={{ display: 'flex', alignItems: 'center', gap: 9, fontSize: 15, fontWeight: 800, letterSpacing: '.14em', textTransform: 'uppercase', color: '#34d399' }}>
                 <i style={{ width: 10, height: 10, borderRadius: '50%', background: '#34d399', boxShadow: '0 0 10px #34d399', animation: 'sqDot 1.4s ease-in-out infinite' }} />A jogar agora
               </div>
-              <div style={{ fontSize: 36, fontWeight: 800, lineHeight: 1.1, margin: '10px 0 6px', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{playing.slot_name}</div>
+              <div style={{ fontSize: 32, fontWeight: 800, lineHeight: 1.1, margin: '10px 0 6px', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{playing.slot_name}</div>
               {playing.provider && <div style={{ fontSize: 17, fontWeight: 700, letterSpacing: '.08em', textTransform: 'uppercase', color: '#a78bfa' }}>{playing.provider}</div>}
               <div style={{ marginTop: 18 }}><Label>Pedida por</Label><b style={{ fontSize: 24, fontWeight: 800 }}>@{playing.requested_by}</b></div>
-              <div style={{ marginTop: 16, display: 'flex', gap: 34 }}>
+              <div style={{ marginTop: 16, display: 'flex', gap: 28 }}>
                 <div><Label>RTP</Label><b style={{ fontSize: 28, fontWeight: 800 }}>{rtpLabel(playing.rtp)}</b></div>
                 <div><Label>Max win</Label><b style={{ fontSize: 28, fontWeight: 800, color: '#fbbf24' }}>{maxWinLabel(playing.max_win)}</b></div>
               </div>
@@ -154,12 +154,12 @@ export default function SlotQueue() {
       </div>
 
       {/* QUEUE */}
-      <div style={{ flex: 1, minWidth: 0, boxSizing: 'border-box', padding: '24px 28px 22px', display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <div style={{ flex: 1, minWidth: 0, boxSizing: 'border-box', padding: '24px 22px 22px', display: 'flex', flexDirection: 'column', gap: 14 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
           {conf.open === false
-            ? <div style={{ fontSize: 24, fontWeight: 800, color: '#f87171', textTransform: 'uppercase' }}>Pedidos fechados</div>
-            : <div style={{ fontSize: 24, fontWeight: 700, textTransform: 'uppercase' }}>Escreve <span style={{ color: '#a78bfa', fontWeight: 800 }}>!slot nome da slot</span></div>}
-          <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'baseline', gap: 8, fontSize: 24, fontWeight: 800, color: '#a78bfa', background: 'rgba(124,111,255,.18)', border: '1px solid rgba(124,111,255,.45)', borderRadius: 30, padding: '2px 18px' }}>
+            ? <div style={{ fontSize: 20, fontWeight: 800, color: '#f87171', textTransform: 'uppercase' }}>Pedidos fechados</div>
+            : <div style={{ fontSize: 19, fontWeight: 700, textTransform: 'uppercase', whiteSpace: 'nowrap' }}>Escreve <span style={{ color: '#a78bfa', fontWeight: 800 }}>!slot nome</span></div>}
+          <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'baseline', gap: 6, fontSize: 20, fontWeight: 800, color: '#a78bfa', background: 'rgba(124,111,255,.18)', border: '1px solid rgba(124,111,255,.45)', borderRadius: 30, padding: '2px 14px', whiteSpace: 'nowrap' }}>
             {queue.length}<small style={{ fontSize: 13, fontWeight: 700, letterSpacing: '.08em', textTransform: 'uppercase' }}>na fila</small>
           </div>
         </div>
