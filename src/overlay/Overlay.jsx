@@ -233,10 +233,10 @@ export default function Overlay() {
           Bonus Hunt
           <span style={{ marginLeft: 'auto', fontSize: 21, color: '#a78bfa', background: 'rgba(124,111,255,.18)', border: '1px solid rgba(124,111,255,.45)', borderRadius: 30, padding: '2px 16px' }}>{huntNo(hunt) != null ? `#${huntNo(hunt)}` : '#—'}</span>
         </div>
-        <div style={{ flex: 1, display: 'grid', gridTemplateColumns: '1fr 1fr', gridTemplateRows: 'repeat(3, 1fr)', gap: 10, minHeight: 0 }}>
+        <div style={{ flex: 1, display: 'grid', gridTemplateColumns: '1fr 1fr', gridTemplateRows: 'repeat(4, 1fr)', gap: 10, minHeight: 0 }}>
           <Stat wide icon={<IconWallet />} label="Start"   value={balStart ? fmt(balStart, 0) + '€' : '—'} color="#38bdf8" border="rgba(56,189,248,.28)" bg="rgba(56,189,248,.15)" />
-          <Stat icon={<IconGift />}   label="Bonus"   value={entries.length} color="#a78bfa" border="rgba(167,139,250,.28)" bg="rgba(167,139,250,.15)" />
-          <Stat icon={<IconStarBig />} label="Supers" value={supers} color="#fbbf24" border="rgba(251,191,36,.28)" bg="rgba(251,191,36,.15)" />
+          <Stat wide icon={<IconGift />}   label="Bonus"   value={entries.length} color="#a78bfa" border="rgba(167,139,250,.28)" bg="rgba(167,139,250,.15)" />
+          <Stat wide icon={<IconStarBig />} label="Supers" value={supers} color="#fbbf24" border="rgba(251,191,36,.28)" bg="rgba(251,191,36,.15)" />
           <Stat wide icon={<IconScale />}  label="Breakeven" value={be > 0 ? be.toFixed(1) + 'x' : '—'} color="#f59e0b" border="rgba(245,158,11,.28)" bg="rgba(245,158,11,.15)" />
         </div>
       </div>
