@@ -222,7 +222,7 @@ export default function Overlay() {
 
       <div className="panel" style={{ flex: 1, display: 'flex', overflow: 'hidden' }}>
       {/* STATS */}
-      <div style={{ width: 390, flexShrink: 0, boxSizing: 'border-box', padding: '34px 34px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 12, borderRight: '1px solid rgba(255,255,255,.08)', background: 'rgba(255,255,255,.015)' }}>
+      <div style={{ width: 390, flexShrink: 0, boxSizing: 'border-box', padding: '34px 34px', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 22, borderRight: '1px solid rgba(255,255,255,.08)', background: 'rgba(255,255,255,.015)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, fontSize: 26, fontWeight: 800, whiteSpace: 'nowrap', textTransform: 'uppercase' }}>
           <span style={{ color: '#7c6fff', display: 'flex' }}><IconTarget /></span>
           Bonus Hunt
@@ -238,7 +238,7 @@ export default function Overlay() {
             <b style={{ display: 'block', fontSize: 38, fontWeight: 800, lineHeight: 1.1, marginTop: 4, whiteSpace: 'nowrap' }}>{balStart ? fmt(balStart, 0) + '€' : '—'}</b>
           </div>
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px 16px', marginTop: 0 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px 16px', marginTop: 4 }}>
           <Stat label="Bonus" value={entries.length} color="#a78bfa" />
           <Stat label="Super" value={supers} color="#fbbf24" />
           <Stat label="BE"    value={be > 0 ? be.toFixed(1) + 'x' : '—'} />
