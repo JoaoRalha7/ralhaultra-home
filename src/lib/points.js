@@ -32,4 +32,4 @@ export async function workerPost(path, body = {}) {
 }
 
 // Streamer only: add or remove points for a viewer.
-export const adminPoints = (username, amount) => workerPost('/admin/points', { username, amount })
+export const adminPoints = (username, amount, reason) => workerPost('/admin/points', { username, amount, ...(reason ? { reason } : {}) })

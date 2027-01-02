@@ -2255,7 +2255,7 @@ export default function DashHunt() {
     await supabaseDash.from('bonus_entries').update({ call_points: pts }).eq('id', id)
     setEntries(prev => prev.map(e => e.id === id ? { ...e, call_points: pts } : e))
     try {
-      const res = await adminPoints(entry.called_by, pts)
+      const res = await adminPoints(entry.called_by, pts, `call:${entry.slot?.name || 'Slot'} ${Math.round((payment / bet) * 10) / 10}x`.slice(0, 60))
       if (res.ok) {
         await supabaseDash.from('bonus_entries').update({ call_credited: true }).eq('id', id)
         setEntries(prev => prev.map(e => e.id === id ? { ...e, call_credited: true } : e))

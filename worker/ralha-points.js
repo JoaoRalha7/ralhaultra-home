@@ -727,10 +727,17 @@ export default {
         const who = await getUser(request, env, sbHeaders)
         if (!who || !ADMIN_IDS.includes(who.id)) return json({ error: 'unauthorized' }, 401)
 
-        const { username, amount } = await request.json()
+        const { username, amount, reason } = await request.json()
         const n = parseInt(amount, 10)
         if (!username || !Number.isInteger(n) || n === 0 || Math.abs(n) > 1000000)
           return json({ error: 'username e amount são obrigatórios' }, 400)
+
+        // new economy + a reason ("call:Slot name 100x"): write it in the ledger so the profile Activity can show it
+        if (econOn() && /^call:[^\n]{1,55}$/.test(String(reason || ''))) {
+          const r = await _fetch(`${env.SUPABASE_URL}/rest/v1/rpc/add_points`, { method: 'POST', headers: sbHeaders, body: JSON.stringify({ p_username: String(username).toLowerCase(), p_delta: n, p_reason: String(reason).slice(0, 60) }) })
+          if (!r.ok) return json({ error: 'db error', detail: (await r.text()).slice(0, 200) }, 502)
+          return json({ ok: true, newPoints: Number(await r.json()) })
+        }
 
         const res = await fetch(
           `https://api.streamelements.com/kappa/v2/points/${env.SE_CHANNEL_ID}/${String(username).toLowerCase()}/${n}`,
@@ -1952,7 +1959,7 @@ export default {
           get(`casino_games?username=ilike.${u}&status=eq.done&select=game,bet,payout,updated_at&order=updated_at.desc&limit=5000`),
           get(`crash_bets?username=ilike.${u}&select=bet,cashed_at,created_at&order=created_at.desc&limit=5000`),
           get(`shop_redeems?twitch_username=ilike.${u}&select=cost_at_redeem,created_at,status,shop_products(name)&order=created_at.desc&limit=100`),
-          get(`point_transactions?username=eq.${u}&or=(reason.like.cashback:*,reason.like.voucher:*,reason.like.vip_levelup*,reason.like.daily*,reason.like.admin*,reason.like.chat*,reason.like.wagerrace:*,reason.eq.se_import)&select=delta,reason,created_at&order=created_at.desc&limit=100`),
+          get(`point_transactions?username=eq.${u}&or=(reason.like.cashback:*,reason.like.voucher:*,reason.like.vip_levelup*,reason.like.daily*,reason.like.admin*,reason.like.call:*,reason.like.chat*,reason.like.wagerrace:*,reason.eq.se_import)&select=delta,reason,created_at&order=created_at.desc&limit=100`),
           get(`point_transactions?username=eq.${u}&reason=eq.watchtime&select=delta,created_at&order=created_at.desc&limit=5000`),
         ])
         let wins = 0, losses = 0
@@ -1972,7 +1979,7 @@ export default {
           const rs = String(t.reason)
           const note = rs.includes(':') ? rs.slice(rs.indexOf(':') + 1).trim() : ''
           const wr = rs.match(/^wagerrace:(daily|weekly|monthly)#(\d+)$/)
-          const title = wr ? `Wager Race ${wr[1][0].toUpperCase()}${wr[1].slice(1)} #${wr[2]}` : rs.startsWith('cashback:') ? 'Weekly cashback' : rs.startsWith('voucher:') ? `Voucher ${rs.slice(8)}` : rs.startsWith('vip_levelup') ? 'Level-up reward'
+          const title = wr ? `Wager Race ${wr[1][0].toUpperCase()}${wr[1].slice(1)} #${wr[2]}` : rs.startsWith('cashback:') ? 'Weekly cashback' : rs.startsWith('voucher:') ? `Voucher ${rs.slice(8)}` : rs.startsWith('vip_levelup') ? 'Level-up reward' : rs.startsWith('call:') ? `Call paid: ${note}`
             : rs.startsWith('chat') ? (note ? `Stream Points: ${note}` : 'Stream Points') : rs.startsWith('admin') ? (note && note !== 'admin_all' && note !== 'admin' ? `Bonus: ${note}` : 'Bonus from Ralha') : rs === 'se_import' ? 'Imported from StreamElements' : 'Daily reward'
           const v = Number(t.delta) || 0
           acts.push({ kind: 'rewards', title, at: t.created_at, value: v, status: v < 0 ? 'ADJUSTED' : 'AWARDED' })
