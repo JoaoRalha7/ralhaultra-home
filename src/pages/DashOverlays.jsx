@@ -104,6 +104,18 @@ const OVERLAYS = [
     ),
   },
   {
+    key:     'callranking',
+    label:   'Ranking de calls',
+    sub:     'Top 5 do hunt ativo (440x560)',
+    url:     `${BASE_URL}/overlay/callranking`,
+    accent:  'amber',
+    icon: (
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>
+      </svg>
+    ),
+  },
+  {
     key:     'callpaid',
     label:   'Call pagou',
     sub:     'Alerta quando uma call paga (960x110)',

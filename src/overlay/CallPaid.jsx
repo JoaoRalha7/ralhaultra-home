@@ -75,6 +75,7 @@ export default function CallPaid() {
 
   useEffect(() => {
     let alive = true
+    let testTimer = null
     const enrich = async (row) => {
       const [{ data: slot }, { data: pk }] = await Promise.all([
         supabase.from('slots').select('name, image_url').eq('id', row.slot_id).maybeSingle(),
@@ -96,10 +97,16 @@ export default function CallPaid() {
       const { data } = await supabase.from('bonus_entries').select('id').not('call_points', 'is', null).order('paid_at', { ascending: false }).limit(500)
       ;(data || []).forEach(r => seen.current.add(r.id))
     })()
+    // ?test in the URL shows a sample alert (to place the source in OBS)
+    if (new URLSearchParams(window.location.search).has('test')) {
+      const demo = () => { queue.current.push({ id: 'test', user: 'cez1kaa', slot: 'Eternal Duel', image: '', picker: 'maria_p', multi: 100, points: 1000 }); pump() }
+      demo()
+      testTimer = setInterval(demo, SHOW_MS + 2000)
+    }
     const ch = supabase.channel('callpaid-rt')
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'bonus_entries' }, (p) => onRow(p.new))
       .subscribe()
-    return () => { alive = false; supabase.removeChannel(ch) }
+    return () => { alive = false; clearInterval(testTimer); supabase.removeChannel(ch) }
   }, [])
 
   return (
