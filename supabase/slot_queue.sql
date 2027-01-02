@@ -46,7 +46,10 @@ end $$;
 
 -- When a bonus is written in the bonus hunt, the matching request is finished and the next one starts playing.
 -- (fires on insert and when the slot of an entry is changed)
-create or replace function public.slot_queue_on_bonus() returns trigger language plpgsql as $$
+-- who requested the slot, shown under the card in the hunt overlay
+alter table public.bonus_entries add column if not exists called_by text;
+
+create or replace function public.slot_queue_on_bonus() returns trigger language plpgsql security definer set search_path = public as $$
 declare
   v_name text;
   r record;
@@ -54,7 +57,7 @@ begin
   select name into v_name from public.slots where id = new.slot_id;
   if v_name is null then return new; end if;
 
-  select id, status into r
+  select id, status, requested_by into r
   from public.slot_requests
   where status in ('playing', 'queued') and lower(slot_name) = lower(v_name)
   order by (status = 'playing') desc, created_at
@@ -62,6 +65,7 @@ begin
   if not found then return new; end if;
 
   update public.slot_requests set status = 'done', finished_at = now() where id = r.id;
+  update public.bonus_entries set called_by = r.requested_by where id = new.id;
   if r.status = 'playing' then
     update public.slot_requests set status = 'playing', started_at = now()
     where id = (select id from public.slot_requests where status = 'queued' order by created_at limit 1);
