@@ -104,6 +104,18 @@ const OVERLAYS = [
     ),
   },
   {
+    key:     'callpaid',
+    label:   'Call pagou',
+    sub:     'Alerta quando uma call paga (960x110)',
+    url:     `${BASE_URL}/overlay/callpaid`,
+    accent:  'green',
+    icon: (
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <polyline points="20 6 9 17 4 12"/>
+      </svg>
+    ),
+  },
+  {
     key:     'slotqueue',
     label:   'Fila de slots',
     sub:     'Pedidos !slot dos viewers (810x300)',

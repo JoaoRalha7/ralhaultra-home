@@ -23,6 +23,10 @@ const IconStar = () => (
   </svg>
 )
 
+const IconCall = () => (
+  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M4 9v6h3l5 4V5L7 9H4z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg>
+)
+
 const Ic = ({ children, size = 22 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{children}</svg>
 )
@@ -72,18 +76,23 @@ const SlotCard = memo(function SlotCard({ entry, index }) {
         {bet > 0 && (
           <span style={{ position: 'absolute', top: 10, right: 10, fontSize: 24, fontWeight: 800, fontFamily: FONT, background: 'rgba(0,0,0,.72)', padding: '3px 16px', borderRadius: 30 }}>{fmt(bet, bet % 1 ? 1 : 0)}€</span>
         )}
-        {isSuper && (
-          <span style={{ position: 'absolute', left: '50%', transform: 'translateX(-50%)', bottom: 74, display: 'flex', alignItems: 'center', gap: 8, fontSize: 21, fontWeight: 800, fontFamily: FONT, letterSpacing: '.08em', color: '#fbbf24', background: 'rgba(251,191,36,.2)', border: '1px solid rgba(251,191,36,.8)', padding: '5px 18px', borderRadius: 12 }}>
-            <IconStar />SUPER
-          </span>
+        {(isSuper || caller) && (
+          <div style={{ position: 'absolute', left: 10, right: 10, bottom: 74, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
+            {isSuper && (
+              <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 21, fontWeight: 800, fontFamily: FONT, letterSpacing: '.08em', color: '#fbbf24', background: 'rgba(251,191,36,.2)', border: '1px solid rgba(251,191,36,.8)', padding: '5px 18px', borderRadius: 12 }}>
+                <IconStar />SUPER
+              </span>
+            )}
+            {caller && (
+              <span style={{ display: 'flex', alignItems: 'center', gap: 7, maxWidth: '100%', boxSizing: 'border-box', fontSize: 18, fontWeight: 700, fontFamily: FONT, color: '#ddd6fe', background: 'rgba(124,111,255,.32)', border: '1px solid rgba(167,139,250,.7)', padding: '4px 14px', borderRadius: 30, whiteSpace: 'nowrap' }}>
+                <IconCall />
+                <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{String(caller).startsWith('@') ? caller : '@' + caller}</span>
+              </span>
+            )}
+          </div>
         )}
         <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: '0 12px 12px', fontSize: 22, fontWeight: 700, fontFamily: FONT, textAlign: 'center', lineHeight: 1.2, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{slot?.name}</div>
       </div>
-      {caller && (
-        <div style={{ textAlign: 'center', fontSize: 17, fontWeight: 700, fontFamily: FONT, color: '#94a3b8', textTransform: 'uppercase', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-          {String(caller).startsWith('@') ? caller : '@' + caller}
-        </div>
-      )}
     </div>
   )
 })

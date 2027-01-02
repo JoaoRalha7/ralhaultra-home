@@ -2240,6 +2240,31 @@ export default function DashHunt() {
     const paid_at = opened ? new Date().toISOString() : null
     await supabaseDash.from('bonus_entries').update({ payment, opened, paid_at }).eq('id', id)
     setEntries(prev => prev.map(e => e.id === id ? { ...e, payment, opened, paid_at } : e))
+    creditCall(id, payment)
+  }
+
+  // Call that paid: the viewer who requested the slot earns points (multiplier x 10, max 5000), once per entry.
+  const creditCall = async (id, payment) => {
+    const entry = entries.find(e => e.id === id)
+    if (!entry?.called_by || entry.call_points != null) return
+    if ((entry.game_type || 'bonus_hunt') !== 'bonus_hunt') return
+    const bet = parseFloat(String(entry.bet).replace(',', '.'))
+    if (!(payment > 0) || !(bet > 0)) return
+    const pts = Math.min(Math.round((payment / bet) * 10), 5000)
+    if (pts <= 0) return
+    await supabaseDash.from('bonus_entries').update({ call_points: pts }).eq('id', id)
+    setEntries(prev => prev.map(e => e.id === id ? { ...e, call_points: pts } : e))
+    try {
+      const res = await adminPoints(entry.called_by, pts)
+      if (res.ok) {
+        await supabaseDash.from('bonus_entries').update({ call_credited: true }).eq('id', id)
+        setEntries(prev => prev.map(e => e.id === id ? { ...e, call_credited: true } : e))
+      } else {
+        alert(`Call de @${entry.called_by}: +${pts} pts NAO creditados (${res.data?.error || res.status}). O viewer pode nao ter conta no site.`)
+      }
+    } catch (e) {
+      alert(`Call de @${entry.called_by}: +${pts} pts NAO creditados (${e.message}).`)
+    }
   }
 
   const handleToggleSuper = async (id, val) => {
