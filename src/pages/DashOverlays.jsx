@@ -106,7 +106,7 @@ const OVERLAYS = [
   {
     key:     'callranking',
     label:   'Ranking de calls',
-    sub:     'Top 5 do hunt ativo (440x560)',
+    sub:     'Top 5 + melhores calls do hunt ativo (810x300)',
     url:     `${BASE_URL}/overlay/callranking`,
     accent:  'amber',
     icon: (
