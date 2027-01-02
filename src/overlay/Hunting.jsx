@@ -63,6 +63,7 @@ const IconMoney    = () => <svg width="16" height="16" viewBox="0 0 24 24" fill=
 const IconScale    = () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 4-1 7-1s5 1 7 1h2"/></svg>
 const IconGift     = () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
 const IconStar     = () => <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+const IconCall    = () => <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}><path d="M4 9v6h3l5 4V5L7 9H4z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg>
 const IconBar      = () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
 
 // ─── COMPONENTES UI ──────────────────────────────────────────────────────────
@@ -182,9 +183,15 @@ const SlotRow = memo(function SlotRow({ entry, index }) {
       </div>
       <div className="list-cols">
         {bet > 0 && (
-          <div className="list-col-row" style={{ marginTop: 'auto', marginBottom: 'auto' }}>
+          <div className="list-col-row" style={{ marginTop: entry.called_by ? 0 : 'auto', marginBottom: entry.called_by ? 0 : 'auto' }}>
             <span className="list-col-lbl">BET</span>
             <span className="list-col-val val-muted">{fmt(bet)}€</span>
+          </div>
+        )}
+        {entry.called_by && (
+          <div className="list-call">
+            <IconCall />
+            <span>@{String(entry.called_by).replace(/^@/, '')}</span>
           </div>
         )}
       </div>
@@ -419,6 +426,8 @@ html, body { background: transparent !important; margin: 0; padding: 0; }
   overflow: hidden; 
 }
 
+.list-call { display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin-top: 3px; max-width: 92px; font-size: 9px; font-weight: 700; color: #a78bfa; white-space: nowrap; overflow: hidden; }
+.list-call span { overflow: hidden; text-overflow: ellipsis; }
 .list-num { font-size: 11px; font-weight: 800; font-family: var(--display); color: var(--muted); min-width: 20px; text-align: center; }
 .list-img { width: 34px; height: 34px; border-radius: 8px; object-fit: cover; background: var(--surface2); flex-shrink: 0; }
 .list-info { display: flex; flex-direction: column; flex: 1; min-width: 0; justify-content: center; overflow: hidden; }
